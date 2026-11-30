@@ -34,6 +34,7 @@ Use this reference to route from an observed VRChat avatar symptom to its true r
 - Respect body-preservation requests—do not silently shrink/mask the body when asked to fit the garment. Remove both mesh/shape rules and activating FX/MA rules if a body-shrink attempt is rejected.
 - Verify region selection, measured clearance, preserved UVs/weights, and multi-pose renders (arm down, forward, raised, bent).
 - Rule out native garment details (e.g., rear coat double-vents or `Submesh[1]` decorative rivets at vent apexes) via source FBX submesh material inspection before assuming symmetric spots are clipping; for isolated rear/side layer pokes, prefer an azimuth- and height-gated sector trim over global radial inflation.
+- **Toes or soles poking through flat socks/shoes**: Inspect active body foot-posture BlendShapes (heeled/pointed-foot defaults vs. flat-foot footwear) before stretching garment soles. Prefer a garment-scoped `ModularAvatarShapeChanger` with `ShapeChangeType.Set` (no `Delete`) so Modular Avatar drives reactive `MA Responsive` layers via `ActiveSelfProxy` (`0` extra synced bits, full vertex preservation, auto-restore when socks or outfit turn off), verified on an NDMF baked clone plus an upward sole render.
 
 ## Correct Export, Stale Texture Or Glow In Unity
 
