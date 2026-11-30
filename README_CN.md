@@ -114,14 +114,14 @@ python -X utf8 scripts/doctor.py
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # 主力改模流程 + 10 篇专题手册 + 7 个 C#/Python 脚本
+│   ├── vrchat-avatar-modding/            # 主力改模流程 + 13 篇专题手册 + 7 个 C#/Python 脚本
 │   ├── vrchat-project-audit-and-repair/  # 三层只读审计 + 症状分流 + 安全修复校验
 │   └── vrchat-clothing-rebuild/          # 实验性 Blender 重建脚本 + Unity 回灌器 + 无头 MCP 启动器
 ├── assets/                               # 项目图标
 ├── config/                               # MCP 配置示例（Codex TOML、通用 JSON）
 ├── templates/                            # 通用跨会话改模交接模板（已脱敏）
 ├── scripts/                              # 环境体检 doctor.py、QA 校验 validate_toolkit.py、打包脚本
-├── tests/                                # 20 项 Python 工具自动化单元测试
+├── tests/                                # 21 项 Python 工具自动化单元测试
 ├── install.ps1 / install.sh              # Windows / macOS / Linux 一键安装脚本
 └── THIRD_PARTY_NOTICES.md                # 完整的第三方开源归属与许可声明
 ```

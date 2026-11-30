@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added [skills/vrchat-avatar-modding/references/cross-avatar-clothing-fitting.md](skills/vrchat-avatar-modding/references/cross-avatar-clothing-fitting.md) and linked it in `vrchat-avatar-modding/SKILL.md` and `fit-lighting-and-validation.md`, documenting the end-to-end Unity cross-avatar clothing adaptation pipeline (donor variant selection, skeleton-guided joint-warp retargeting with BlendShape/collider/constraint remapping, inside-out horizontal radial slice refitting, directional sector trims, accessory re-pinning, and multi-layer wardrobe integration).
 - Documented field-verified Unity fitting, toggle, and validation guidance across `vrchat-avatar-modding` and `vrchat-project-audit-and-repair`: versioned mesh asset creation over `EditorUtility.CopySerialized`, directional sector trims and source-FBX detail checks, inactive `Untagged` Modular Avatar `layerPriority` overrides, PhysBone-disable coupling on zero-scaled bones, AAO `Bool -> Float` BlendTree testing, `forceMatrixRecalculationPerRender` offscreen capture hygiene, VRChat-faithful 2-layer `PlayableGraph` testing, and posing-system (KawaiiPose / Locomotion) triage.
 - Document local ZIP packaging in the three quick-start guides.
 - Restored the standard root MIT license and kept upstream attribution in the third-party notices and the adapted Skill's license.

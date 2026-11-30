@@ -17,6 +17,7 @@ Load only the references relevant to the user's request before editing:
 | C# automation patterns (NDMF, Modular Avatar, menu cloning, baked audits) | [references/unity-editor-automation.md](references/unity-editor-automation.md) |
 | Menus, FX controllers, Bool/Int toggles, exclusions, defaults, restoration | [references/toggle-implementation.md](references/toggle-implementation.md) |
 | Multi-outfit wardrobes, shared accessories, mesh splitting, skin rebinding | [references/wardrobe-and-shared-accessories.md](references/wardrobe-and-shared-accessories.md) |
+| Cross-avatar clothing adaptation in Unity (donor selection, joint-warp retargeting, BlendShape/collider/constraint remap, radial refit, layering) | [references/cross-avatar-clothing-fitting.md](references/cross-avatar-clothing-fitting.md) |
 | Replacement hair/parts disappearing or floating during AFK or actions | [references/afk-and-replacement-parts.md](references/afk-and-replacement-parts.md) |
 | Hand props, grip alignment, contacts, constraints, multi-gimmick coexistence | [references/props-and-gimmicks.md](references/props-and-gimmicks.md) |
 | Local fit, precise coordinate offsets, lighting/probe mismatch, offscreen checks | [references/fit-lighting-and-validation.md](references/fit-lighting-and-validation.md) |

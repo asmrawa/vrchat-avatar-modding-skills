@@ -114,14 +114,14 @@ python -X utf8 scripts/doctor.py
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # Main workflow + 10 references + 7 C#/Python scripts
+│   ├── vrchat-avatar-modding/            # Main workflow + 13 references + 7 C#/Python scripts
 │   ├── vrchat-project-audit-and-repair/  # 3-layer audit + symptom triage + safe repair
 │   └── vrchat-clothing-rebuild/          # Experimental Blender rebuild pipeline + Unity importer + headless MCP
 ├── assets/                               # Project emblem / icon
 ├── config/                               # MCP config examples (Codex TOML, generic JSON)
 ├── templates/                            # Sanitized multi-session handoff template
 ├── scripts/                              # doctor.py, validate_toolkit.py, package_skills.py
-├── tests/                                # 20 automated unit tests
+├── tests/                                # 21 automated unit tests
 ├── install.ps1 / install.sh              # One-click installers (Windows / macOS / Linux)
 └── THIRD_PARTY_NOTICES.md                # Full upstream attributions & licenses
 ```

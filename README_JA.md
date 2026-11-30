@@ -114,14 +114,14 @@ python -X utf8 scripts/doctor.py
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # 改変メインフロー + リファレンス 10 本 + C#/Python スクリプト 7 本
+│   ├── vrchat-avatar-modding/            # 改変メインフロー + リファレンス 13 本 + C#/Python スクリプト 7 本
 │   ├── vrchat-project-audit-and-repair/  # 3 層読み取り専用監査 + 症状診断 + 安全修復チェックリスト
 │   └── vrchat-clothing-rebuild/          # 実験的 Blender リビルド手順 + Unity 反映器 + ヘッドレス起動器
 ├── assets/                               # プロジェクトアイコン
 ├── config/                               # MCP 設定サンプル（Codex TOML / 汎用 JSON）
 ├── templates/                            # 複数セッション引き継ぎテンプレート（汎用版）
 ├── scripts/                              # 環境診断 doctor.py・QA 検証・ZIP パッケージ生成スクリプト
-├── tests/                                # Python ツール用ユニットテスト（全 20 件）
+├── tests/                                # Python ツール用ユニットテスト（全 21 件）
 ├── install.ps1 / install.sh              # Windows / macOS / Linux ワンクリック導入スクリプト
 └── THIRD_PARTY_NOTICES.md                # サードパーティ権利表記・ライセンス一覧
 ```

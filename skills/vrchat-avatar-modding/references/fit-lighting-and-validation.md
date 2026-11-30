@@ -7,6 +7,8 @@
 
 ## Local Fit Without Silently Shrinking The Body
 
+For full cross-avatar retargeting of outfits built for a different base avatar (donor selection, skeleton joint-warp retargeting, BlendShape/collider/constraint remapping, and radial slice refitting), see [cross-avatar-clothing-fitting.md](cross-avatar-clothing-fitting.md).
+
 Identify the exact intersecting surfaces and pose from a reproducible render or marked screenshot before editing. Hair through a collar, skin through a short sleeve, and skirt through a leg require different fixes.
 
 - An oversized opening/gap calls for a **garment silhouette** edit; deformation around the wrong joint points to **weights/bind poses**; secondary-motion clipping may need **PhysBone limits/colliders** (do not treat colliders as a universal cloth solver).
