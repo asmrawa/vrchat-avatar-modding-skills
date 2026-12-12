@@ -8,7 +8,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-[InitializeOnLoad]
 public static class VrcClothingRebuildOneShot
 {
     private const string ScenePath = "__SCENE_PATH__";
@@ -18,18 +17,6 @@ public static class VrcClothingRebuildOneShot
     private const string OutputPath = "__WORK_MESH_PATH__";
     private const string DataPath = "__DATA_PATH__";
     private const bool OverwriteMesh = __OVERWRITE_MESH__;
-
-    static VrcClothingRebuildOneShot()
-    {
-        EditorApplication.delayCall += ApplyOnce;
-        EditorSceneManager.activeSceneChangedInEditMode += OnActiveSceneChanged;
-    }
-
-    private static void OnActiveSceneChanged(UnityEngine.SceneManagement.Scene previous,
-        UnityEngine.SceneManagement.Scene current)
-    {
-        if (current.path == ScenePath) EditorApplication.delayCall += ApplyOnce;
-    }
 
     private static Vector3[] ReadVectors(string filename, int count)
     {
@@ -45,16 +32,19 @@ public static class VrcClothingRebuildOneShot
         }).ToArray();
     }
 
-    private static void ApplyOnce()
+    [MenuItem("Tools/VRChat/Apply staged garment")]
+    public static void ApplyOnce()
     {
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || scene.path != ScenePath) return;
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
+            EditorApplication.isUpdating || scene.path != ScenePath || scene.isDirty)
+            throw new InvalidOperationException("Expected a clean target scene in idle Edit Mode: " + ScenePath);
         string reportPath = Path.Combine(DataPath, "unity_import_report.txt");
-        EditorSceneManager.activeSceneChangedInEditMode -= OnActiveSceneChanged;
-        if (File.Exists(reportPath)) return;
+        if (File.Exists(reportPath))
+            throw new InvalidOperationException("Review the existing import report before restaging.");
         try
         {
-            var root = scene.GetRootGameObjects().First(go => go.name == "__AVATAR_ROOT__");
+            var root = scene.GetRootGameObjects().Single(go => go.name == "__AVATAR_ROOT__");
             var targetTransform = root.transform.Find(RendererPath);
             if (targetTransform == null) throw new InvalidOperationException("Garment transform not found under avatar root: " + RendererPath);
             var renderer = targetTransform.GetComponent<SkinnedMeshRenderer>();
@@ -130,7 +120,9 @@ public static class VrcClothingRebuildOneShot
 
             var occupant = AssetDatabase.LoadMainAssetAtPath(OutputPath);
             var existing = occupant as Mesh;
-            if (File.Exists(OutputPath) && (existing == null || !OverwriteMesh))
+            if (existing != null && EditorUtility.IsDirty(existing))
+                throw new InvalidOperationException("Target mesh has unsaved edits.");
+            if ((occupant != null || File.Exists(OutputPath)) && (existing == null || !OverwriteMesh))
                 throw new InvalidOperationException("Choose a fresh work_mesh path or explicitly replace a work mesh: " + OutputPath);
 
             string outputDir = Path.GetDirectoryName(OutputPath).Replace('\\', '/');
@@ -177,6 +169,8 @@ public static class VrcClothingRebuildOneShot
                 EditorUtility.SetDirty(fitted);
             }
 
+            if (AssetDatabase.LoadAssetAtPath<Mesh>(OutputPath) != fitted)
+                throw new IOException("Could not verify work mesh at " + OutputPath);
             Undo.RecordObject(renderer, "Assign rebuilt garment mesh");
             renderer.sharedMesh = fitted;
             EditorUtility.SetDirty(renderer);
@@ -194,6 +188,7 @@ public static class VrcClothingRebuildOneShot
         {
             File.WriteAllText(reportPath, "ERROR|" + error);
             Debug.LogError("[VRCWork] Garment import failed: " + error);
+            throw;
         }
     }
 }

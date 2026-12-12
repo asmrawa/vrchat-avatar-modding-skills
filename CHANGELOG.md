@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## 2026.12.12
+
+- Added read-only project tracing, hand-drawn paper outfit repair and layered PSD delivery, MMD, ABT, PhysBone, eye atlas, icon and cover workflows.
+- Added variant checks for material and animation references, optional content locks, and supplied runtime observations. Installers migrate old skill directories to backups outside discovery.
+- Staged clothing imports now require explicit application in a clean target scene. Existing import reports are archived on restaging.
 - Documented non-destructive footwear/sock sole-clipping resolution via garment-scoped `ModularAvatarShapeChanger` (`ShapeChangeType.Set` only, zero synced bit overhead, automatic `MA Responsive` restoration via `ActiveSelfProxy`, and NDMF sole-clearance + upward render checks) across `cross-avatar-clothing-fitting.md`, `fit-lighting-and-validation.md`, and `avatar-integration-diagnostics.md`.
 - Added [skills/vrchat-avatar-modding/references/cross-avatar-clothing-fitting.md](skills/vrchat-avatar-modding/references/cross-avatar-clothing-fitting.md) and linked it in `vrchat-avatar-modding/SKILL.md` and `fit-lighting-and-validation.md`, documenting the end-to-end Unity cross-avatar clothing adaptation pipeline (donor variant selection, skeleton-guided joint-warp retargeting with BlendShape/collider/constraint remapping, inside-out horizontal radial slice refitting, directional sector trims, accessory re-pinning, and multi-layer wardrobe integration).
 - Documented field-verified Unity fitting, toggle, and validation guidance across `vrchat-avatar-modding` and `vrchat-project-audit-and-repair`: versioned mesh asset creation over `EditorUtility.CopySerialized`, directional sector trims and source-FBX detail checks, inactive `Untagged` Modular Avatar `layerPriority` overrides, PhysBone-disable coupling on zero-scaled bones, AAO `Bool -> Float` BlendTree testing, `forceMatrixRecalculationPerRender` offscreen capture hygiene, VRChat-faithful 2-layer `PlayableGraph` testing, and posing-system (KawaiiPose / Locomotion) triage.

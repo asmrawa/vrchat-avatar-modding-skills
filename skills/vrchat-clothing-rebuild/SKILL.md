@@ -1,6 +1,6 @@
 ---
 name: vrchat-clothing-rebuild
-description: "Experimental opt-in workflow to rebuild torso-fitted VRChat avatar clothing in Blender, preserve UVs/materials/weights, and test re-import into Unity. Use only when explicitly requested for experimental mesh fitting; prefer Unity/Modular Avatar workflows by default."
+description: "在用户要求 Blender 服装重建时，对变形后的躯干试配已有蒙皮服装，检查 UV、权重与动态穿模，按范围显式回灌 Unity。"
 ---
 
 # VRChat Clothing Rebuild (Experimental)
@@ -31,7 +31,7 @@ Use this experimental helper when an already-rigged torso garment needs a surfac
    - Ensure detached belts, buckles, loops, and straps moved cleanly with the underlying cloth and still sit slightly outside it—unchanged UVs can still look broken if buried inside enlarged cloth. Never import solely because numeric clearance passed.
 5. **Stage & verify Unity import**:
    - Run [scripts/install_unity.py](scripts/install_unity.py) without `--apply` first to inspect the rendered importer preview, then run with `--apply` once previews are approved.
-   - It validates paths inside the Unity project and work root (`Assets/VRCWork/` by default), backs up the work scene, stages a one-shot Unity importer (`VrcClothingRebuildOneShot.cs`), and waits for `unity_import_report.txt`.
+   - It validates paths inside the Unity project and work root (`Assets/VRCWork/` by default), backs up the work scene, stages a one-shot Unity importer (`VrcClothingRebuildOneShot.cs`), and waits for `unity_import_report.txt`. After compilation invoke `VrcClothingRebuildOneShot.ApplyOnce();` via Unity MCP or use `Tools/VRChat/Apply staged garment` in the clean target scene. Compilation and scene activation alone never run the importer. Use `--wait 0` to stage independently.
    - The importer maps Blender vertices onto the registered Unity source mesh (auto-detecting X-reflection), clones its UVs, bind poses, and bone weights into a new work mesh asset, strips only configured lining triangles, assigns the mesh in the work scene, and saves. For an already fitted mesh or nested renderer, supply the source asset, mesh name, and renderer path separately.
    - If Unity is closed or the report times out (`STAGED_ONLY`), report that Unity completion is unverified—never claim an import succeeded from staging alone.
 6. **Final Unity verification**:
@@ -48,8 +48,8 @@ Use this experimental helper when an already-rigged torso garment needs a surfac
 # 2. Dry-run check & preview generated Unity importer
 python <skill>/scripts/install_unity.py --config <config.json>
 
-# 3. Stage importer and wait for Unity completion report
-python <skill>/scripts/install_unity.py --config <config.json> --apply
+# 3. Stage only. Invoke the explicit Unity entry above and verify its report.
+python <skill>/scripts/install_unity.py --config <config.json> --apply --wait 0
 
 # Optional: Run Blender MCP add-on in background (headless) mode
 & <blender.exe> -b <input.blend> --python <skill>/scripts/blender_mcp_headless.py -- --port 9876

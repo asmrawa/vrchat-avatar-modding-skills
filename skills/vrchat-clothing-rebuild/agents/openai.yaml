@@ -1,4 +1,4 @@
 interface:
-  display_name: "VRChat Clothing Rebuild (Experimental)"
-  short_description: "Experimental opt-in Blender torso-fit rebuild and Unity mesh re-import"
-  default_prompt: "Run an experimental opt-in vrchat-clothing-rebuild test (after confirming a project backup): inspect the body and garment in Blender, generate 3-angle previews, wait for manual approval before Unity test import, and disclose any remaining dynamic clipping risks."
+  display_name: "VRChat 服装重建"
+  short_description: "试配已绑定躯干衣装，检查网格与 Unity 回灌"
+  default_prompt: "使用 $vrchat-clothing-rebuild，在工作副本上检查衣服结构、渲染试配效果，按授权显式导入并核对保存后的网格。"

@@ -25,7 +25,7 @@ def asset_path(project: Path, relative: str, work_root: str | None = None) -> Pa
     if work_root and not text.startswith(work_root):
         raise ValueError(f'Write path must be under {work_root}: {relative}')
     resolved = (project / text).resolve()
-    if not resolved.is_relative_to(project):
+    if not resolved.is_relative_to(project / 'Assets') or (work_root and not resolved.is_relative_to(project / work_root)):
         raise ValueError(f'Path escapes Unity project: {relative}')
     return resolved
 
@@ -94,6 +94,10 @@ def main():
     scene = asset_path(project, unity['scene'], work_root=work_root)
     mesh_asset = asset_path(project, source_mesh_asset(unity))
     work_mesh = asset_path(project, unity['work_mesh'], work_root=work_root)
+    if scene.suffix != '.unity' or work_mesh.suffix != '.asset':
+        raise ValueError('Expected a .unity work scene and .asset output mesh')
+    if out.is_relative_to(project / 'Assets'):
+        raise ValueError('Keep generated previews and backups outside Assets')
     if not scene.is_file() or not mesh_asset.is_file():
         raise FileNotFoundError('Work scene or source mesh asset is missing')
     if work_mesh == mesh_asset:
@@ -113,19 +117,25 @@ def main():
         print(f'CHECK_OK: rendered {preview}; add --apply to stage the Unity importer')
         return
 
-    stamp = dt.datetime.now().strftime('%Y%m%d_%H%M%S')
-    backup = out / f'work_scene_before_import_{stamp}.unity'
-    shutil.copy2(scene, backup)
-    editor_dir = (project / work_root / 'Editor').resolve()
-    editor_dir.mkdir(parents=True, exist_ok=True)
+    editor_dir = asset_path(project, work_root + 'Editor', work_root=work_root)
     script = editor_dir / 'VrcClothingRebuildOneShot.cs'
     if script.exists() and script.read_text(encoding='utf-8-sig') != template:
         raise FileExistsError(f'Different importer already exists: {script}')
+    if work_mesh.exists() and not overwrite_mesh:
+        raise FileExistsError(f'Choose a new work mesh or explicitly replace {work_mesh}')
+    stamp = dt.datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+    backup = out / f'work_scene_before_import_{stamp}.unity'
+    shutil.copy2(scene, backup)
+    if work_mesh.exists():
+        shutil.copy2(work_mesh, out / f'work_mesh_before_import_{stamp}.asset')
     report = out / 'unity_import_report.txt'
     if report.exists():
-        report.unlink()
-    script.write_text(template, encoding='utf-8-sig')
-    print(f'STAGED: {script}\nBACKUP: {backup}')
+        report.rename(out / f'previous_import_{stamp}.txt')
+    editor_dir.mkdir(parents=True, exist_ok=True)
+    if not script.exists():
+        script.write_text(template, encoding='utf-8-sig')
+    print(f'STAGED: {script}\nBACKUP: {backup}', flush=True)
+    print('Invoke Tools/VRChat/Apply staged garment in the clean target scene.', flush=True)
 
     end = time.monotonic() + max(0, args.wait)
     while time.monotonic() < end:
@@ -136,6 +146,9 @@ def main():
             if not work_mesh.is_file():
                 raise RuntimeError(f'Unity reported success but mesh is missing: {work_mesh}')
             print(f'IMPORTED: {result}')
+            if not script.exists() or script.read_text(encoding='utf-8-sig') != template:
+                print('Staged file changed. Skipping script cleanup.')
+                return
             script.unlink()
             meta = Path(str(script) + '.meta')
             if meta.exists():

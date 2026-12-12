@@ -48,8 +48,6 @@ def main() -> None:
 
     destination = ROOT / "dist"
     destination.mkdir(exist_ok=True)
-    for old_zip in destination.glob("*.zip"):
-        old_zip.unlink()
 
     skill_entries = sorted((ROOT / "skills").glob("*/SKILL.md"))
     if not skill_entries:
@@ -69,6 +67,7 @@ def main() -> None:
             "README_JA.md",
             "install.ps1",
             "install.sh",
+            "templates/AVATAR_HANDOFF_TEMPLATE.md",
             "config/codex.config.example.toml",
             "config/antigravity_mcp.example.json",
         ):

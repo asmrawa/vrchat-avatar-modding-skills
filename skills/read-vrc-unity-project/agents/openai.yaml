@@ -1,0 +1,4 @@
+interface:
+  display_name: "VRChat 工程只读定位"
+  short_description: "只读追踪场景、预制体、动画、材质和贴图引用"
+  default_prompt: "使用 $read-vrc-unity-project，核对目标化身的引用链和版本，注明磁盘、Unity 或合并副本的证据范围。"

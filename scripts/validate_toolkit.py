@@ -100,6 +100,14 @@ def check_required_files(errors: list[str]) -> None:
         "config/antigravity_mcp.example.json",
         "skills/vrchat-avatar-modding/LICENSE",
     ]
+    for name in ("read-vrc-unity-project", "vrchat-avatar-modding",
+                 "vrchat-project-audit-and-repair", "vrchat-clothing-rebuild"):
+        required.append(f"skills/{name}/SKILL.md")
+    interaction = "references/avatar-interactions.md"
+    copies = [SKILLS_DIR / name / interaction for name in
+              ("vrchat-avatar-modding", "vrchat-project-audit-and-repair")]
+    if all(path.is_file() for path in copies) and copies[0].read_bytes() != copies[1].read_bytes():
+        errors.append("Shared interaction guides differ")
     for rel in required:
         if not (ROOT / rel).is_file():
             errors.append(f"Missing required file: {rel}")

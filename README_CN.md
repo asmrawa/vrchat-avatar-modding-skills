@@ -9,7 +9,7 @@
 
 [English](README.md) | **简体中文** | [日本語](README_JA.md)
 
-为 Codex、Antigravity、Cursor 等客户端提供三套 VRChat 改模 Skills 和 C#／Python 辅助脚本，用于非破坏式换装、菜单开关、贴图编辑和工程审计。Unity 与 Blender MCP 按需从各自上游安装。
+为 Codex、Antigravity、Cursor 等客户端提供四套 VRChat 改模 Skills 和 C#／Python 辅助脚本，用于非破坏式换装、菜单开关、贴图编辑和工程审计。Unity 与 Blender MCP 按需从各自上游安装。
 
 ---
 
@@ -32,10 +32,12 @@
 flowchart LR
     User["你的改模需求"] --> Client["AI 客户端 (Codex / Antigravity / Cursor)"]
     Client --> S1["Skill 1: vrchat-avatar-modding"]
+    Client --> S4["Skill 4: read-vrc-unity-project"]
     Client --> S2["Skill 2: vrchat-project-audit-and-repair"]
     Client --> S3["Skill 3: vrchat-clothing-rebuild (实验性)"]
 
     S1 --> UMCP["Unity MCP 桥接"]
+    S4 --> UMCP
     S2 --> UMCP
     S1 --> CLI["Python / C# 工具脚本"]
     S3 --> BMCP["Blender MCP / 后台脚本"]
@@ -67,7 +69,7 @@ flowchart LR
 
 - **当前已实现的能力**：
   1. **Blender MCP**：作为可选辅助扩展，让 AI 连接 Blender 执行模型检查、网格分析及部分辅助顶点编辑（支持通过 [`blender_mcp_headless.py`](skills/vrchat-clothing-rebuild/scripts/blender_mcp_headless.py) 无界面运行）。
-  2. **实验性服装重构流程**：[`fit_clothing.py`](skills/vrchat-clothing-rebuild/scripts/fit_clothing.py) 通过射线投影调整躯干主壳体并用 KD-Tree 同步带动装饰件，生成三视图正交预览；[`install_unity.py`](skills/vrchat-clothing-rebuild/scripts/install_unity.py) 已验证可在保留 UV、材质和蒙皮权重的条件下回灌 Unity。
+  2. **实验性服装重构流程**：[`fit_clothing.py`](skills/vrchat-clothing-rebuild/scripts/fit_clothing.py) 通过射线投影调整躯干主壳体并用 KD-Tree 同步带动装饰件，生成三视图正交预览；[`install_unity.py`](skills/vrchat-clothing-rebuild/scripts/install_unity.py) 已验证可在保留 UV、材质和蒙皮权重的条件下回灌 Unity。 `--apply` 只暂存导入文件，在目标场景保存完毕后执行 **Tools/VRChat/Apply staged garment** 才会应用。
 - **当前技术局限（重要）**：
   - **缺乏完整碰撞处理**：主要依赖射线投影调整顶点，无法保证重构后的服装与身体完全不相交。
   - **动态穿模风险**：即使静止姿态正常，抬手、蹲下、抬腿等动作时仍可能穿模。
@@ -86,7 +88,7 @@ flowchart LR
 
 | 组件 | 是否必需 | 用途说明 |
 | --- | --- | --- |
-| **AI 客户端**（Codex / Antigravity / Cursor 等） | 必需 | 加载 3 个改模 Skills 并挂载 MCP 服务。 |
+| **AI 客户端**（Codex / Antigravity / Cursor 等） | 必需 | 加载 4 个改模 Skills 并挂载 MCP 服务。 |
 | **Unity Editor + VRChat SDK3 (Avatars)** | Unity 工程操作需要 | 与工程 `ProjectSettings/ProjectVersion.txt` 匹配的 Unity 版本；推荐搭配 Modular Avatar、NDMF、lilToon / Poiyomi、Gesture Manager、Avatar Optimizer。 |
 | **Node.js >= 18** | 使用 AnkleBreaker Unity MCP 时需要 | 运行独立安装的 Node 服务端。 |
 | **Python >= 3.10** | 用 CLI 工具必需 | 运行离线审计、日志摘要、贴图处理、服装脚本与 `doctor.py`。 |
@@ -103,30 +105,32 @@ python -X utf8 scripts/doctor.py
 
 ---
 
-## 包含的 3 个 Skills 与目录结构
+## 包含的 4 个 Skills 与目录结构
 
 | Skill | 什么时候用 | 入口文件 |
 | --- | --- | --- |
 | **`vrchat-avatar-modding`** | 主力改模：换装、衣柜、菜单/FX 开关、道具、PSD/AI 贴图、受光与贴合、性能优化、SDK 打包排错 | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
+| **`read-vrc-unity-project`** | 只读定位场景、化身、材质与 GUID 依赖 | [SKILL.md](skills/read-vrc-unity-project/SKILL.md) |
 | **`vrchat-project-audit-and-repair`** | 只读体检与排错（静态 YAML/GUID、Unity MCP、离线 `-batchmode`、NDMF 构建态）+ 明确授权下的最小安全修复与清理 | [`skills/vrchat-project-audit-and-repair/SKILL.md`](skills/vrchat-project-audit-and-repair/SKILL.md) |
 | **`vrchat-clothing-rebuild`** | *（实验性 / 仅限手动指定）* Blender 躯干贴合重塑、三视图预览与 Unity 回灌——不建议作为默认正式改模流程 | [`skills/vrchat-clothing-rebuild/SKILL.md`](skills/vrchat-clothing-rebuild/SKILL.md) |
 
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # 主力改模流程 + 13 篇专题手册 + 7 个 C#/Python 脚本
+│   ├── vrchat-avatar-modding/            # 主力改模流程 + 18 篇专题手册 + 8 个 C#/Python 脚本
+│   ├── read-vrc-unity-project/
 │   ├── vrchat-project-audit-and-repair/  # 三层只读审计 + 症状分流 + 安全修复校验
 │   └── vrchat-clothing-rebuild/          # 实验性 Blender 重建脚本 + Unity 回灌器 + 无头 MCP 启动器
 ├── assets/                               # 项目图标
 ├── config/                               # MCP 配置示例（Codex TOML、通用 JSON）
 ├── templates/                            # 通用跨会话改模交接模板（已脱敏）
 ├── scripts/                              # 环境体检 doctor.py、QA 校验 validate_toolkit.py、打包脚本
-├── tests/                                # 21 项 Python 工具自动化单元测试
+├── tests/                                # 26 项 Python 工具自动化单元测试
 ├── install.ps1 / install.sh              # Windows / macOS / Linux 一键安装脚本
 └── THIRD_PARTY_NOTICES.md                # 完整的第三方开源归属与许可声明
 ```
 
-> 注：所有 `SKILL.md` 与 `references/` 使用精炼英文编写，既省 Token 又兼容各主流模型；你依然可以直接用简体中文、日文或英文向 AI 下达指令。
+> 技能内含中英文专题手册，可用中文、日文或英文下达指令。
 
 ---
 

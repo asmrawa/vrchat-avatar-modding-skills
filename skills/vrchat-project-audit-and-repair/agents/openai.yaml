@@ -1,4 +1,4 @@
 interface:
-  display_name: "VRChat Project Audit & Repair"
-  short_description: "Read-only audit of VRChat Unity projects, GUID references, and NDMF builds, with explicit-only safe repair"
-  default_prompt: "Use vrchat-project-audit-and-repair to inspect this VRChat Unity project, trace scenes, menus, animators, and asset references across static/Unity/build layers without modifying source assets, and report verified findings."
+  display_name: "VRChat 化身故障排查"
+  short_description: "定位动画、物理、材质与构建异常，按授权修复"
+  default_prompt: "使用 $vrchat-project-audit-and-repair，从现象追踪实际控制链，报告原因和证据，只修复本次指定的问题。"

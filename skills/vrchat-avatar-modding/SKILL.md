@@ -1,6 +1,6 @@
 ---
 name: vrchat-avatar-modding
-description: "Modify VRChat avatars in Unity: integrate outfits and props, wire Expression Menus and FX toggles, edit UV textures and adjust materials/lighting/fit, optimize performance, and run authorized SDK builds or uploads."
+description: "在 Unity 制作 VRChat 化身的 2D 纸片换装、分层 PSD、3D 衣柜、ABT 画笔、眼睛特效、图标封面和多场景变体，验证 FX 与授权的 SDK 发布。"
 ---
 
 # VRChat Avatar Modding
@@ -22,12 +22,19 @@ Load only the references relevant to the user's request before editing:
 | Hand props, grip alignment, contacts, constraints, multi-gimmick coexistence | [references/props-and-gimmicks.md](references/props-and-gimmicks.md) |
 | Local fit, precise coordinate offsets, lighting/probe mismatch, offscreen checks | [references/fit-lighting-and-validation.md](references/fit-lighting-and-validation.md) |
 | Registered PSD or assigned PNG, layered texture editing, Pillow masked recolor/decals, GPT Image UV atlas generation, and Unity material acceptance | [references/psd-texture-workflow.md](references/psd-texture-workflow.md) |
+| Hand-drawn 2D paper-avatar outfits, editable PSDs, reference-based prompts, and wardrobe material switches | [references/paper-avatar-outfits.md](references/paper-avatar-outfits.md) |
 | Reproducible texture, clone isolation, FX, NDMF, garment checks, and live fit follow-up | [references/validation-workflows-and-results.md](references/validation-workflows-and-results.md) |
 | SDK height warnings vs build pose leakage, AAO/BlendShapes, particles, mipmaps, WD | [references/avatar-height-and-performance.md](references/avatar-height-and-performance.md) |
 | Work versions, checkpoints, `SaveAssetIfDirty`, NDMF re-entrancy guard, backups | [references/versioned-work-and-rollback.md](references/versioned-work-and-rollback.md) |
 | Independent Blueprint IDs, SDK build/upload triage, thumbnails, offline CLI tools | [references/publishing-and-offline-tools.md](references/publishing-and-offline-tools.md) |
+| ABT 画笔、指尖和调色盘、触摸与防拉伸、MMD 面部 | [交互和表情](references/avatar-interactions.md) |
+| 眼睛图集、流星、分辨率、菜单图标与模型封面 | [视觉验收](references/visual-assets.md) |
+| 多场景维护、互斥回退、交接、版本差异与状态表 | [版本和状态核验](references/variant-verification.md) |
+
+只读定位优先用 read-vrc-unity-project。症状诊断用 vrchat-project-audit-and-repair。单独切场景时仅切换和回读目标，保留已有未保存修改。用户说停止、只看或只写交接时，立即冻结工程写入。预览、应用、构建和上传按本次范围逐项记录。
 
 For texture edits, read the full PSD workflow before changing assets.
+For 2D paper-avatar outfits, create or update an editable layered work PSD and export the Unity textures from it. When the only approved source is a PNG, place it on a locked baseline layer in a new PSD and keep the outfit edits on separate masked layers.
 
 ## Bundled Scripts
 
@@ -38,6 +45,7 @@ For texture edits, read the full PSD workflow before changing assets.
 - [scripts/vrc_build_log.py](scripts/vrc_build_log.py): Offline CLI to summarize Unity/VRChat SDK errors from `Editor.log` without dumping raw logs.
 - [scripts/vrc_texture_tool.py](scripts/vrc_texture_tool.py): Offline Pillow CLI for masked recolor, candidate compositing, gutter cleanup, and pixel and PNG color metadata checks.
 - [scripts/vrc_gpt_texture_edit.py](scripts/vrc_gpt_texture_edit.py): Optional standard-library Images API client for original-atlas edits and offline dry runs.
+- [scripts/vrc_variants.py](scripts/vrc_variants.py) checks on-disk bindings, variant coverage and observed transitions against an explicit plan.
 
 ## Fast Operating Loop
 
@@ -69,7 +77,9 @@ Follow this loop unless the user only requested read-only research or review (us
 4. **Menus & parameters**: Append outfits cleanly under a submenu (respecting the 8-control-per-page SDK limit). Translate display labels only when asked—never rename parameters without migrating every menu, FX condition, driver, and Contact reference. Keep total synced parameter cost at or below `256` bits (`CalcTotalCost()` on the baked descriptor).
 5. **Defaults & mutual exclusion**: Prevent default outfit overlap. If an MA add-on root must stay active for build components, hide only its renderer-bearing children. Sync body-size variants across blendshapes, expression defaults, MA defaults, and size-specific PhysBones.
 
-## Required Validation Gates
+## Validation Gates by Scope
+
+Select applicable checks for the change. A texture draft needs image verification. A scene-only request needs active scene readback. Apply the full integration checks to outfit installations.
 
 Run all relevant checks after any substantial change:
 

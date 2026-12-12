@@ -76,3 +76,11 @@ Copy this file into your own private workspace (outside any public Git repositor
    - Unity-resolved checks (compile errors, missing refs, reload persistence): `<pass / details>`
    - NDMF / Gesture Manager / local SDK Build: `<pass / details>`
 4. **Pending in-game / user checks**: `<VRChat Contacts, PhysBone grabs, remote sync, world lighting, manual upload>`
+
+## Variant acceptance record
+
+Record the date and target scope. For each scene and avatar, list the renderer path and slot, expected and observed material, main and emission texture GUIDs, source PSD revision, texture import size per platform, cover and rollback dependency set. Flag assets shared with excluded branches. Keep private identifiers outside public exports.
+
+| Target and inputs | Reference approved | Staged | Bound and reopened | Merged sample and restore | SDK / in-game | Evidence and remaining work |
+| --- | --- | --- | --- | --- | --- | --- |
+| Example scene, outfit + prop + face | pending | pending | pending | pending | pending | before / after |

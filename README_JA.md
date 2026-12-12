@@ -9,7 +9,7 @@
 
 [English](README.md) | [简体中文](README_CN.md) | **日本語**
 
-Codex、Antigravity、Cursor などで使える VRChat アバター改変向けの三つの Skills と C# / Python 補助スクリプトです。Unity と Blender の MCP は、必要に応じて各配布元から個別に導入します。
+Codex、Antigravity、Cursor などで使える VRChat アバター改変向けの四つの Skills と C# / Python 補助スクリプトです。Unity と Blender の MCP は、必要に応じて各配布元から個別に導入します。
 
 ---
 
@@ -32,10 +32,12 @@ Codex、Antigravity、Cursor などで使える VRChat アバター改変向け�
 flowchart LR
     User["改変の指示"] --> Client["AI クライアント (Codex / Antigravity / Cursor)"]
     Client --> S1["Skill 1: vrchat-avatar-modding"]
+    Client --> S4["Skill 4: read-vrc-unity-project"]
     Client --> S2["Skill 2: vrchat-project-audit-and-repair"]
     Client --> S3["Skill 3: vrchat-clothing-rebuild (実験的)"]
 
     S1 --> UMCP["Unity MCP ブリッジ"]
+    S4 --> UMCP
     S2 --> UMCP
     S1 --> CLI["Python / C# 補助ツール"]
     S3 --> BMCP["Blender MCP / バックグラウンド実行"]
@@ -67,7 +69,7 @@ flowchart LR
 
 - **現在の実装状況**：
   1. **Blender MCP**：Blender 内のオブジェクト確認、メッシュアイランド解析、部分的な補助編集を行うオプション拡張として利用できます（[`blender_mcp_headless.py`](skills/vrchat-clothing-rebuild/scripts/blender_mcp_headless.py) によるヘッドレス起動にも対応）。
-  2. **実験的リビルドフロー**：[`fit_clothing.py`](skills/vrchat-clothing-rebuild/scripts/fit_clothing.py) がレイキャスト投影と KD-Tree で胴体・装飾を調整し、3 方向プレビューを生成します。[`install_unity.py`](skills/vrchat-clothing-rebuild/scripts/install_unity.py) により UV・マテリアル・ウェイトを保持したまま Unity へ再取り込みするテストにも成功しています。
+  2. **実験的リビルドフロー**：[`fit_clothing.py`](skills/vrchat-clothing-rebuild/scripts/fit_clothing.py) がレイキャスト投影と KD-Tree で胴体・装飾を調整し、3 方向プレビューを生成します。[`install_unity.py`](skills/vrchat-clothing-rebuild/scripts/install_unity.py) により UV・マテリアル・ウェイトを保持したまま Unity へ再取り込みするテストにも成功しています。 対象シーンを保存し、**Tools/VRChat/Apply staged garment** で準備済みのデータを適用します。
 - **現在の技術的制約**：
   - **完全な衝突解決は未対応**：主にレイキャスト投影で頂点を調整するため、素体との非交差を完全には保証できません。
   - **動的ポーズでの貫通リスク**：静止状態で問題がなくても、腕上げ・しゃがみ・脚上げ等のモーションで貫通が生じる場合があります。
@@ -86,7 +88,7 @@ flowchart LR
 
 | 項目 | 要否 | 用途 |
 | --- | --- | --- |
-| **AI クライアント**（Codex / Antigravity / Cursor 等） | 必須 | 3 つの Skills 読み込みと MCP サーバー接続。 |
+| **AI クライアント**（Codex / Antigravity / Cursor 等） | 必須 | 4 つの Skills 読み込みと MCP サーバー接続。 |
 | **Unity Editor + VRChat SDK3 (Avatars)** | Unity 作業時に必要 | `ProjectSettings/ProjectVersion.txt` 一致バージョン。Modular Avatar / NDMF / lilToon・Poiyomi / Gesture Manager / Avatar Optimizer 推奨。 |
 | **Node.js >= 18** | AnkleBreaker Unity MCP を使う場合 | 個別に導入する Node サーバーの実行に使用します。 |
 | **Python >= 3.10** | CLI ツールに必須 | オフライン監査・ログ要約・テクスチャツール・衣装スクリプト・`doctor.py` の実行。 |
@@ -108,25 +110,27 @@ python -X utf8 scripts/doctor.py
 | Skill | 主な用途 | エントリ |
 | --- | --- | --- |
 | **`vrchat-avatar-modding`** | 改変全般：着せ替え、ワードローブ、メニュー/FX、ギミック、PSD/AI テクスチャ、ライティング・フィット、軽量化、SDK ビルド切り分け | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
+| **`read-vrc-unity-project`** | シーン、アバター、マテリアルと GUID の読み取り専用調査 | [SKILL.md](skills/read-vrc-unity-project/SKILL.md) |
 | **`vrchat-project-audit-and-repair`** | 読み取り専用 3 層監査（静的 YAML/GUID・Unity MCP・`-batchmode`・NDMF ビルド）＋明示許可時の安全修復・クリーンアップ | [`skills/vrchat-project-audit-and-repair/SKILL.md`](skills/vrchat-project-audit-and-repair/SKILL.md) |
 | **`vrchat-clothing-rebuild`** | *（実験的 / 明示指定時のみ）* Blender 衣装シルエット再構築・Unity 再取り込み（通常ワークフローでの既定利用は非推奨） | [`skills/vrchat-clothing-rebuild/SKILL.md`](skills/vrchat-clothing-rebuild/SKILL.md) |
 
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # 改変メインフロー + リファレンス 13 本 + C#/Python スクリプト 7 本
+│   ├── vrchat-avatar-modding/            # 改変メインフロー + リファレンス 18 本 + C#/Python スクリプト 8 本
+│   ├── read-vrc-unity-project/
 │   ├── vrchat-project-audit-and-repair/  # 3 層読み取り専用監査 + 症状診断 + 安全修復チェックリスト
 │   └── vrchat-clothing-rebuild/          # 実験的 Blender リビルド手順 + Unity 反映器 + ヘッドレス起動器
 ├── assets/                               # プロジェクトアイコン
 ├── config/                               # MCP 設定サンプル（Codex TOML / 汎用 JSON）
 ├── templates/                            # 複数セッション引き継ぎテンプレート（汎用版）
 ├── scripts/                              # 環境診断 doctor.py・QA 検証・ZIP パッケージ生成スクリプト
-├── tests/                                # Python ツール用ユニットテスト（全 21 件）
+├── tests/                                # Python ツール用ユニットテスト（全 26 件）
 ├── install.ps1 / install.sh              # Windows / macOS / Linux ワンクリック導入スクリプト
 └── THIRD_PARTY_NOTICES.md                # サードパーティ権利表記・ライセンス一覧
 ```
 
-> 注：`SKILL.md` と `references/` はトークン効率と精度のため簡潔な英語で書かれていますが、普段の指示や会話は日本語のままで問題なく動作します。
+> スキルには中国語と英語の資料が含まれます。日本語でも指示できます。
 
 ---
 

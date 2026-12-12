@@ -14,7 +14,11 @@ Use a versioned copy of the matching, editable PSD for local texture changes, in
 
 ## 2. Source Routing: PSD First, Flattened PNG Fallback
 
-Look for a matching layered source in the project or supplied art package. Use the approved PNG when no matching PSD is available, the available editor cannot preserve the relevant PSD layers, or the user explicitly requests a direct PNG edit. Call out the fallback when reporting the result. If the user requires a layered deliverable, report the missing source or editor as a blocker for that deliverable.
+默认每次新绘、改色、局部返修都交付版本化分层 PSD 和相应 PNG。优先核对现有 PSD 合成图与当前绑定。仅有 PNG、旧 PSD 已错位或编辑工具无法无损往返时，保留原文件，以已确认 PNG 为锁定底图建立工作 PSD，新增独立图层与蒙版。注明已合并的部分。用户明确只要直接改 PNG 时按其范围执行。以下 PNG 工具也可用于中间结果验证。
+
+按实际内容分开参考、线稿、填色、接触阴影、发光、局部修补、遮挡、道具、表情和纸边。用支持对应功能的编辑器重开，切换每个状态后重新导出，核对画布、透明度、色彩配置和成图。缺少能保留特殊图层的编辑器时保留原文件，说明验证范围。图像生成优先使用宿主提供的 Image 工具。外部接口只在用户授权的服务和数据范围内使用。
+
+For 2D paper-avatar outfits, follow the [paper outfit workflow](paper-avatar-outfits.md). If the approved source is only a PNG, use it as the locked base of a new editable PSD. Put the new garment art, corrections, and variant masks on separate layers and export the Unity PNGs from that document.
 
 1. **Verify PSD registration**: Compare the PSD composite against the **currently assigned PNG export** at native resolution. Match canvas dimensions, orientation, UV landmarks, line art, transparent margins, asymmetric details, and colorway. Equal pixel dimensions or a similar thumbnail alone do not prove registration—older PSDs or alternate vendor UVs can differ.
 2. **Route by available source and task**:

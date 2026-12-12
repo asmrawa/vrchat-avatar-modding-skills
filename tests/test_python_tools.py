@@ -451,7 +451,20 @@ class TestClothingInstallUnity(unittest.TestCase):
             self.assertIn('SourceMeshPath = "Assets/Vendor/Baseline.asset"', preview)
             self.assertIn('SourceMeshName = "Fitted Baseline"', preview)
             self.assertIn('RendererPath = "Outfit/Inner/Visible"', preview)
-            self.assertIn("activeSceneChangedInEditMode += OnActiveSceneChanged", preview)
+            self.assertNotIn("InitializeOnLoad", preview)
+            self.assertNotIn("delayCall", preview)
+            self.assertIn("scene.isDirty", preview)
+            self.assertIn("public static void ApplyOnce()", preview)
+            report = out / "unity_import_report.txt"
+            report.write_text("OK|old run", encoding="utf-8")
+            staged = run_script(REBUILD_SCRIPTS / "install_unity.py", "--config", str(cfg_path),
+                                "--apply", "--wait", "0")
+            self.assertEqual(staged.returncode, 0, staged.stderr)
+            self.assertIn("STAGED_ONLY", staged.stdout)
+            self.assertFalse(report.exists())
+            self.assertEqual(next(out.glob("previous_import_*.txt")).read_text(), "OK|old run")
+            self.assertEqual((proj / "Assets/VRCWork/Editor/VrcClothingRebuildOneShot.cs")
+                             .read_text(encoding="utf-8-sig"), preview)
 
 
 class TestDoctor(unittest.TestCase):

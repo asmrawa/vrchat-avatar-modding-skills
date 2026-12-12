@@ -1,6 +1,6 @@
 ---
 name: vrchat-project-audit-and-repair
-description: "Read-only audit and explicit-only safe repair for VRChat Unity avatar projects: trace scenes, prefabs, GUID/fileID references, menus, animators, PhysBones, and Modular Avatar/NDMF build output."
+description: "排查 VRChat 化身的 MMD 面瘫、PhysBone 拉伸、ABT 故障、穿模、菜单失效和构建错误。先只读定位，按明确要求修复。兼容旧称 vrchat-avatar-polish-and-repair。"
 ---
 
 # VRChat Project Audit And Safe Repair
@@ -25,6 +25,12 @@ Load only what the current investigation needs:
 - [references/unity-editor-inspection.md](references/unity-editor-inspection.md): Live Unity MCP read-only queries and the two-pass `-batchmode` C# inspector skeleton (`VrcProjectInspector`).
 - [references/avatar-integration-diagnostics.md](references/avatar-integration-diagnostics.md): Symptom triage for stale textures or glow, disappearing AFK hair, brightness mismatches, clipping/oversized cuffs, floating outfits, build failures, ambiguous missing references, and shared-accessory breaks.
 - [references/cleanup-validation.md](references/cleanup-validation.md): Asset ownership rules, safe removal of generated candidates, and final repair validation checklists.
+
+## 症状分流
+
+- 画笔菜单可点但无笔迹时，沿点击值、合并参数类型、FX、笔尖约束、触发器、绘制组件和重开恢复依次检查。耳尾先区分触碰、抓取、定姿和真实长度。MMD 逐项核实目标脸、映射和写入者。详见 [交互故障复现](references/avatar-interactions.md)。
+- 贴图改了但效果没变时，查当前场景、动画换材质、主贴图和发光贴图的实际 GUID，注明证据来自磁盘还是合并后的 Renderer。场景同名、同路径空物体或历史成功报告都不足以证明当前效果。
+- “这个为什么”先定位并说明。已要求修复时，按复现路径修复并复测，保留原状态及回退路径。
 
 ## 1. Establish The Project Baseline
 

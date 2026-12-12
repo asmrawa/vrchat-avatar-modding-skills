@@ -9,7 +9,7 @@
 
 **English** | [简体中文](README_CN.md) | [日本語](README_JA.md)
 
-This toolkit provides three Agent Skills and C#/Python helpers for non-destructive VRChat avatar modding. Optional Unity and Blender MCP integrations are installed separately from their upstream projects.
+This toolkit provides four Agent Skills and C#/Python helpers for non-destructive VRChat avatar modding. Optional Unity and Blender MCP integrations are installed separately from their upstream projects.
 
 ---
 
@@ -32,10 +32,12 @@ This toolkit provides three Agent Skills and C#/Python helpers for non-destructi
 flowchart LR
     User["Your Request"] --> Client["AI Client (Codex / Antigravity / Cursor)"]
     Client --> S1["Skill 1: vrchat-avatar-modding"]
+    Client --> S4["Skill 4: read-vrc-unity-project"]
     Client --> S2["Skill 2: vrchat-project-audit-and-repair"]
     Client --> S3["Skill 3: vrchat-clothing-rebuild (Experimental)"]
 
     S1 --> UMCP["Unity MCP Bridge"]
+    S4 --> UMCP
     S2 --> UMCP
     S1 --> CLI["Python & C# Helpers"]
     S3 --> BMCP["Blender MCP / Background Python"]
@@ -67,7 +69,7 @@ This toolkit separates **Blender MCP** (a general bridge for mesh inspection, ge
 
 - **What works today**:
   1. **Blender MCP**: Lets AI assistants inspect Blender objects, check mesh islands/weights, and assist with targeted edits (including headless mode via [`blender_mcp_headless.py`](skills/vrchat-clothing-rebuild/scripts/blender_mcp_headless.py)).
-  2. **Experimental torso-fit pipeline**: [`fit_clothing.py`](skills/vrchat-clothing-rebuild/scripts/fit_clothing.py) projects the main garment shell onto the target body via ray casting, transfers deltas via KD-tree weighting, renders 3 orthographic previews, and [`install_unity.py`](skills/vrchat-clothing-rebuild/scripts/install_unity.py) stages a Unity importer that clones UVs, weights, and bind poses into a new mesh asset.
+  2. **Experimental torso-fit pipeline**: [`fit_clothing.py`](skills/vrchat-clothing-rebuild/scripts/fit_clothing.py) projects the main garment shell onto the target body via ray casting, transfers deltas via KD-tree weighting, renders 3 orthographic previews, and [`install_unity.py`](skills/vrchat-clothing-rebuild/scripts/install_unity.py) stages a Unity importer that clones UVs, weights, and bind poses into a new mesh asset. Run **Tools/VRChat/Apply staged garment** in the intended clean scene to apply the staged import.
 - **Current limitations**:
   - **No full collision solver**: Ray casting alone cannot guarantee zero intersection with the body.
   - **Dynamic clipping risk**: Passing static rest-pose checks does not guarantee zero clipping during raised arms, crouching, sitting, or high-leg motions.
@@ -86,7 +88,7 @@ This toolkit separates **Blender MCP** (a general bridge for mesh inspection, ge
 
 | Component | Status | Why It Is Needed |
 | --- | --- | --- |
-| **AI Client** (Codex / Antigravity / Cursor / compatible client) | Required | Loads the 3 Agent Skills and connects to MCP servers. |
+| **AI Client** (Codex / Antigravity / Cursor / compatible client) | Required | Loads the 4 Agent Skills and connects to MCP servers. |
 | **Unity Editor + VRChat SDK3 (Avatars)** | For Unity work | Your VRChat project (exact Unity version in `ProjectSettings/ProjectVersion.txt`). Modular Avatar, NDMF, lilToon/Poiyomi, Gesture Manager, and Avatar Optimizer are recommended. |
 | **Node.js >= 18** | For AnkleBreaker Unity MCP | Runs the separately installed Node server. |
 | **Python >= 3.10** | Required for CLI tools | Runs offline Blueprint/budget/log audits, texture tools, clothing scripts, and `doctor.py`. |
@@ -108,25 +110,27 @@ python -X utf8 scripts/doctor.py
 | Skill | When To Use | Entry File |
 | --- | --- | --- |
 | **`vrchat-avatar-modding`** | Main modding: outfits, wardrobes, menus/FX, props, PSD/AI textures, lighting/fit, optimization, SDK build triage | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
+| **`read-vrc-unity-project`** | Read-only scene, avatar, material and GUID tracing | [SKILL.md](skills/read-vrc-unity-project/SKILL.md) |
 | **`vrchat-project-audit-and-repair`** | Read-only project inspection (static YAML/GUID, live Unity MCP, `-batchmode`, NDMF build) + explicit-only safe repair & cleanup | [`skills/vrchat-project-audit-and-repair/SKILL.md`](skills/vrchat-project-audit-and-repair/SKILL.md) |
 | **`vrchat-clothing-rebuild`** | *(Experimental / Opt-in only)* Blender torso-fit mesh reconstruction, 3-angle previews, and Unity re-import—not recommended for default production workflows | [`skills/vrchat-clothing-rebuild/SKILL.md`](skills/vrchat-clothing-rebuild/SKILL.md) |
 
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # Main workflow + 13 references + 7 C#/Python scripts
+│   ├── vrchat-avatar-modding/            # Main workflow + 18 references + 8 C#/Python scripts
+│   ├── read-vrc-unity-project/
 │   ├── vrchat-project-audit-and-repair/  # 3-layer audit + symptom triage + safe repair
 │   └── vrchat-clothing-rebuild/          # Experimental Blender rebuild pipeline + Unity importer + headless MCP
 ├── assets/                               # Project emblem / icon
 ├── config/                               # MCP config examples (Codex TOML, generic JSON)
 ├── templates/                            # Sanitized multi-session handoff template
 ├── scripts/                              # doctor.py, validate_toolkit.py, package_skills.py
-├── tests/                                # 21 automated unit tests
+├── tests/                                # 26 automated unit tests
 ├── install.ps1 / install.sh              # One-click installers (Windows / macOS / Linux)
 └── THIRD_PARTY_NOTICES.md                # Full upstream attributions & licenses
 ```
 
-> All `SKILL.md` and `references/` files are written in concise English to save tokens and maximize cross-client accuracy; you can still chat and give instructions in Chinese, Japanese, English, or any language.
+> The skills include English and Chinese references. You can give instructions in your preferred language.
 
 ---
 

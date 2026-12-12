@@ -13,6 +13,7 @@ import sys
 
 
 EXPECTED_SKILLS = [
+    "read-vrc-unity-project",
     "vrchat-avatar-modding",
     "vrchat-project-audit-and-repair",
     "vrchat-clothing-rebuild",
@@ -128,15 +129,17 @@ def collect_checks() -> list[dict]:
         "cursor": home / ".cursor" / "skills",
     }
     installed_summary = []
+    complete = False
     for client, folder in client_roots.items():
         present = [s for s in EXPECTED_SKILLS if (folder / s / "SKILL.md").is_file()]
         if present:
+            complete |= len(present) == len(EXPECTED_SKILLS)
             installed_summary.append(f"{client}:{len(present)}/{len(EXPECTED_SKILLS)}")
     checks.append({
         "name": "Installed Skills",
-        "status": "ok" if installed_summary else "info",
+        "status": "ok" if complete else ("warn" if installed_summary else "info"),
         "detail": ", ".join(installed_summary) if installed_summary else "none installed yet",
-        "hint": "" if installed_summary else "Run ./install.ps1 -Client codex (or ./install.sh codex).",
+        "hint": "" if complete else "Run ./install.ps1 -Client codex (or ./install.sh codex).",
     })
 
     return checks

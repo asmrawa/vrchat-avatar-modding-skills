@@ -27,14 +27,27 @@ install_to() {
   for skill_dir in "$SKILLS_SRC"/*/; do
     skill_name="$(basename "$skill_dir")"
     dest="$dest_root/$skill_name"
-    if [ -e "$dest" ]; then
+    legacy=""
+    case "$skill_name" in
+      vrchat-avatar-modding) legacy=vrchat-avatar-modding-skill ;;
+      vrchat-project-audit-and-repair) legacy=vrchat-avatar-polish-and-repair ;;
+      read-vrc-unity-project) legacy=VRChatEditorSkill ;;
+      vrchat-clothing-rebuild) ;;
+      *) continue ;;
+    esac
+    if [ -e "$dest" ] || { [ -n "$legacy" ] && [ -e "$dest_root/$legacy" ]; }; then
       if [ "$FORCE" -ne 1 ]; then
-        echo "  Skipped '$skill_name' (already exists). Re-run with --force to replace."
+        echo "  Skipped '$skill_name' (already exists). Re-run with --force to migrate."
         continue
       fi
-      backup="${dest}.bak_$(date +%Y%m%d_%H%M%S)"
-      mv "$dest" "$backup"
-      echo "  Backed up previous version to: $backup"
+      mkdir -p "$dest_root/../skill-backups"
+      backup="$(mktemp -d "$dest_root/../skill-backups/update.XXXXXXXX")"
+      for entry in "$skill_name" "$legacy"; do
+        [ -n "$entry" ] && [ -e "$dest_root/$entry" ] || continue
+        [ -f "$dest_root/$entry/SKILL.md" ] && [ ! -L "$dest_root/$entry" ] || exit 1
+        mv "$dest_root/$entry" "$backup/"
+      done
+      echo "  Backup: $backup"
     fi
     cp -R "${skill_dir%/}" "$dest"
     echo "  Installed: $skill_name"

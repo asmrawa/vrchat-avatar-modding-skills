@@ -1,4 +1,4 @@
 interface:
-  display_name: "VRChat Avatar Modding"
-  short_description: "Configure, verify, optimize, and version VRChat avatar mods in Unity"
-  default_prompt: "Use vrchat-avatar-modding to inspect the target VRChat Unity project, isolate a versioned work scene, implement the requested outfit/prop/toggle/material changes safely, validate NDMF output and parameter budgets, and report what was verified."
+  display_name: "VRChat 化身改模"
+  short_description: "制作换装、贴图、特效与交互道具并核验各状态"
+  default_prompt: "使用 $vrchat-avatar-modding，核对项目和目标版本，按任务选读专项流程，保留原资产，逐状态验证并说明实测范围。"
