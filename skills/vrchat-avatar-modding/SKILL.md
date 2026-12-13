@@ -1,6 +1,6 @@
 ---
 name: vrchat-avatar-modding
-description: "在 Unity 制作 VRChat 化身的 2D 纸片人换装与批量生产、分层 PSD、3D 衣柜、ABT 画笔、眼睛特效、图标封面和多场景变体，验证 FX 与授权的 SDK 发布。"
+description: "在 Unity 制作 VRChat 化身的 2D 纸片人换装与批量生产、分层 PSD、3D 衣柜、ABT 画笔、眼睛特效、面捕与手势互斥、固定预设表情、图标封面和多场景变体，验证 FX 与授权的 SDK 发布。"
 ---
 
 # VRChat Avatar Modding
@@ -15,6 +15,7 @@ Load only the references relevant to the user's request before editing:
 | --- | --- |
 | Unity MCP connection, multi-instance targeting, `unity_execute_code` safety | [references/unity-mcp-operations.md](references/unity-mcp-operations.md) |
 | C# automation patterns (NDMF, Modular Avatar, menu cloning, baked audits) | [references/unity-editor-automation.md](references/unity-editor-automation.md) |
+| Face tracking, gesture exclusion, preset overrides, custom eyes | [references/face-tracking.md](references/face-tracking.md) |
 | Menus, FX controllers, Bool/Int toggles, exclusions, defaults, restoration | [references/toggle-implementation.md](references/toggle-implementation.md) |
 | Multi-outfit wardrobes, shared accessories, mesh splitting, skin rebinding | [references/wardrobe-and-shared-accessories.md](references/wardrobe-and-shared-accessories.md) |
 | Cross-avatar clothing adaptation in Unity (donor selection, joint-warp retargeting, BlendShape/collider/constraint remap, radial refit, layering) | [references/cross-avatar-clothing-fitting.md](references/cross-avatar-clothing-fitting.md) |
@@ -82,6 +83,8 @@ Follow this loop unless the user only requested read-only research or review (us
 ## Validation Gates by Scope
 
 Select applicable checks for the change. A texture draft needs image verification. A scene-only request needs active scene readback. Apply the full integration checks to outfit installations.
+
+For face tracking, verify every mapped shape after optimization and test preset priority, gesture recovery, and eye materials using [the face tracking checklist](references/face-tracking.md).
 
 Run all relevant checks after any substantial change:
 
