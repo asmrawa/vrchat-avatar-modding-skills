@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## 2026.12.13
+
+- Added 2D paper-avatar batch state derivation and verification guidance ([skills/vrchat-avatar-modding/references/paper-avatar-batch.md](skills/vrchat-avatar-modding/references/paper-avatar-batch.md)), the read-only-by-default CLI ([skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py](skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py)), and automated unit tests (`tests/test_paper_batch.py`).
+- Added SDK Builder vs. scene Blueprint mismatch verification rules in `skills/vrchat-avatar-modding/references/publishing-and-offline-tools.md` and linked the batch workflow from `skills/vrchat-avatar-modding/SKILL.md` and `skills/vrchat-avatar-modding/references/paper-avatar-outfits.md`.
+
 ## 2026.12.12
 
 - Added read-only project tracing, hand-drawn paper outfit repair and layered PSD delivery, MMD, ABT, PhysBone, eye atlas, icon and cover workflows.

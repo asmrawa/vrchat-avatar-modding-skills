@@ -92,7 +92,7 @@ This toolkit separates **Blender MCP** (a general bridge for mesh inspection, ge
 | **Unity Editor + VRChat SDK3 (Avatars)** | For Unity work | Your VRChat project (exact Unity version in `ProjectSettings/ProjectVersion.txt`). Modular Avatar, NDMF, lilToon/Poiyomi, Gesture Manager, and Avatar Optimizer are recommended. |
 | **Node.js >= 18** | For AnkleBreaker Unity MCP | Runs the separately installed Node server. |
 | **Python >= 3.10** | Required for CLI tools | Runs offline Blueprint/budget/log audits, texture tools, clothing scripts, and `doctor.py`. |
-| **Pillow (`pip install pillow`)** | For the Pillow CLI | Required by `vrc_texture_tool.py` (`recolor`, `composite`, `clean-bg`, `compare`). |
+| **Pillow (`pip install pillow`)** | For the Pillow CLI | Required by `vrc_texture_tool.py` (`recolor`, `composite`, `clean-bg`, `compare`) and `vrc_paper_batch.py` (2D paper-avatar batch checks/export). |
 | **Photoshop / PSD editor (or `psd-tools`)** | Optional (PSD editing) | Recommended for interactive layered `.psd` editing and exporting. |
 | **OpenAI-compatible Images API Key** | Optional (Mode A AI art) | Only needed for direct API calls via `vrc_gpt_texture_edit.py`; Mode B (host image tool) and Mode C (prompt-only) need no API key. |
 | **Blender + `uv` (`uvx`)** | Optional (inspection / experimental rebuild) | Blender runs the fitting scripts. `uvx` starts the separately installed Blender MCP. |
@@ -117,7 +117,7 @@ python -X utf8 scripts/doctor.py
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # Main workflow + 18 references + 8 C#/Python scripts
+│   ├── vrchat-avatar-modding/            # Main workflow + 19 references + 9 C#/Python scripts
 │   ├── read-vrc-unity-project/
 │   ├── vrchat-project-audit-and-repair/  # 3-layer audit + symptom triage + safe repair
 │   └── vrchat-clothing-rebuild/          # Experimental Blender rebuild pipeline + Unity importer + headless MCP
@@ -125,7 +125,7 @@ vrchat-avatar-modding-skills/
 ├── config/                               # MCP config examples (Codex TOML, generic JSON)
 ├── templates/                            # Sanitized multi-session handoff template
 ├── scripts/                              # doctor.py, validate_toolkit.py, package_skills.py
-├── tests/                                # 26 automated unit tests
+├── tests/                                # 29 automated unit tests
 ├── install.ps1 / install.sh              # One-click installers (Windows / macOS / Linux)
 └── THIRD_PARTY_NOTICES.md                # Full upstream attributions & licenses
 ```

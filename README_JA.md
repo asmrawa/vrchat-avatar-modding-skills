@@ -92,7 +92,7 @@ flowchart LR
 | **Unity Editor + VRChat SDK3 (Avatars)** | Unity 作業時に必要 | `ProjectSettings/ProjectVersion.txt` 一致バージョン。Modular Avatar / NDMF / lilToon・Poiyomi / Gesture Manager / Avatar Optimizer 推奨。 |
 | **Node.js >= 18** | AnkleBreaker Unity MCP を使う場合 | 個別に導入する Node サーバーの実行に使用します。 |
 | **Python >= 3.10** | CLI ツールに必須 | オフライン監査・ログ要約・テクスチャツール・衣装スクリプト・`doctor.py` の実行。 |
-| **Pillow（`pip install pillow`）** | Pillow ツール使用時のみ | `vrc_texture_tool.py`（`recolor` / `composite` / `clean-bg` / `compare`）に必要。 |
+| **Pillow（`pip install pillow`）** | Pillow ツール使用時のみ | `vrc_texture_tool.py`（`recolor` / `composite` / `clean-bg` / `compare`）および `vrc_paper_batch.py`（2D ペーパーアバター一括検証・書き出し）に必要。 |
 | **Photoshop 等 PSD エディタ（または `psd-tools`）** | PSD 編集時に推奨 | レイヤー保持状態での `.psd` 編集と書き出し。 |
 | **OpenAI 互換 Images API キー** | 任意（API 直接生成時） | `vrc_gpt_texture_edit.py` で直接 API を叩く場合のみ環境変数で指定。ホスト画像ツールやプロンプト運用では不要。 |
 | **Blender + `uv`（`uvx`）** | 任意（検査 / 実験的リビルド） | Blender 単体で実験的なフィット調整を実行できます。`uvx` は Blender MCP の利用時に使います。 |
@@ -117,7 +117,7 @@ python -X utf8 scripts/doctor.py
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # 改変メインフロー + リファレンス 18 本 + C#/Python スクリプト 8 本
+│   ├── vrchat-avatar-modding/            # 改変メインフロー + リファレンス 19 本 + C#/Python スクリプト 9 本
 │   ├── read-vrc-unity-project/
 │   ├── vrchat-project-audit-and-repair/  # 3 層読み取り専用監査 + 症状診断 + 安全修復チェックリスト
 │   └── vrchat-clothing-rebuild/          # 実験的 Blender リビルド手順 + Unity 反映器 + ヘッドレス起動器
@@ -125,7 +125,7 @@ vrchat-avatar-modding-skills/
 ├── config/                               # MCP 設定サンプル（Codex TOML / 汎用 JSON）
 ├── templates/                            # 複数セッション引き継ぎテンプレート（汎用版）
 ├── scripts/                              # 環境診断 doctor.py・QA 検証・ZIP パッケージ生成スクリプト
-├── tests/                                # Python ツール用ユニットテスト（全 26 件）
+├── tests/                                # Python ツール用ユニットテスト（全 29 件）
 ├── install.ps1 / install.sh              # Windows / macOS / Linux ワンクリック導入スクリプト
 └── THIRD_PARTY_NOTICES.md                # サードパーティ権利表記・ライセンス一覧
 ```

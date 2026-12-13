@@ -92,7 +92,7 @@ flowchart LR
 | **Unity Editor + VRChat SDK3 (Avatars)** | Unity 工程操作需要 | 与工程 `ProjectSettings/ProjectVersion.txt` 匹配的 Unity 版本；推荐搭配 Modular Avatar、NDMF、lilToon / Poiyomi、Gesture Manager、Avatar Optimizer。 |
 | **Node.js >= 18** | 使用 AnkleBreaker Unity MCP 时需要 | 运行独立安装的 Node 服务端。 |
 | **Python >= 3.10** | 用 CLI 工具必需 | 运行离线审计、日志摘要、贴图处理、服装脚本与 `doctor.py`。 |
-| **Pillow（`pip install pillow`）** | 使用 Pillow 工具时需要 | `vrc_texture_tool.py` 依赖它进行遮罩换色、透明合成、去底噪与像素/ICC 校验。 |
+| **Pillow（`pip install pillow`）** | 使用 Pillow 工具时需要 | `vrc_texture_tool.py` 与 `vrc_paper_batch.py` 依赖它进行遮罩换色、透明合成、去底噪、纸片批量状态校验/导出与像素/ICC 校验。 |
 | **Photoshop / PSD 编辑器（或 `psd-tools`）** | 改 PSD 时推荐 | 用于直接编辑保留分层的 `.psd` 源文件并导出 PNG。 |
 | **OpenAI 兼容 Images API Key** | 选配（仅 API 直出） | 仅在使用 `vrc_gpt_texture_edit.py` 直连 API 时通过环境变量提供；用宿主自带生图或纯 Prompt 模式不需要。 |
 | **Blender + `uv`（`uvx`）** | 选配（模型检查 / 实验性重构） | Blender 可直接运行实验性贴合脚本。接入 Blender MCP 时才需要 `uvx`。 |
@@ -117,7 +117,7 @@ python -X utf8 scripts/doctor.py
 ```text
 vrchat-avatar-modding-skills/
 ├── skills/
-│   ├── vrchat-avatar-modding/            # 主力改模流程 + 18 篇专题手册 + 8 个 C#/Python 脚本
+│   ├── vrchat-avatar-modding/            # 主力改模流程 + 19 篇专题手册 + 9 个 C#/Python 脚本
 │   ├── read-vrc-unity-project/
 │   ├── vrchat-project-audit-and-repair/  # 三层只读审计 + 症状分流 + 安全修复校验
 │   └── vrchat-clothing-rebuild/          # 实验性 Blender 重建脚本 + Unity 回灌器 + 无头 MCP 启动器
@@ -125,7 +125,7 @@ vrchat-avatar-modding-skills/
 ├── config/                               # MCP 配置示例（Codex TOML、通用 JSON）
 ├── templates/                            # 通用跨会话改模交接模板（已脱敏）
 ├── scripts/                              # 环境体检 doctor.py、QA 校验 validate_toolkit.py、打包脚本
-├── tests/                                # 26 项 Python 工具自动化单元测试
+├── tests/                                # 29 项 Python 工具自动化单元测试
 ├── install.ps1 / install.sh              # Windows / macOS / Linux 一键安装脚本
 └── THIRD_PARTY_NOTICES.md                # 完整的第三方开源归属与许可声明
 ```

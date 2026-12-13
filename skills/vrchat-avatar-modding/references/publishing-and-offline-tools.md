@@ -2,6 +2,14 @@
 
 ## Publishing Multiple Avatars From One Unity Project
 
+### 更新已有条目时，先排除场景与 Builder 指向不一致
+
+1. 每个目标在本地清单标明独立新建、更新已有或仅预览。更新时对照原场景记录、目标场景磁盘覆盖、当前活动化身根的有效 `PipelineManager.blueprintId`、SDK Builder 选中的 Descriptor 和目标条目。版本场景可有意共用 ID，跨角色重复则逐项查明。不能从同名、复制场景或磁盘有 ID 推断可以覆盖。
+2. 若 Builder 显示新建或空白，先排除选到临时副本、空 ID、旧 Descriptor 与未刷新的面板。按当前 SDK 能力只读核实登录账号、目标 ID、所有者与上传状态。归属、对应关系或网络结果不明确时保留现场，暂停该目标发布，勿自动 Detach 或新建。
+3. 根绑定确实有误且获准修复时，备份、记录 Undo 和 prefab 覆盖，只更新目标根，再保存并回读。根正确但面板陈旧时先保护未保存的 SDK 表单，再用当前 SDK 支持的重选入口刷新目标。复查选中根、条目 ID、所有者、名称和新建标志。绑定核对、修复、上传分别记录，批量核对不授权上传。
+
+### Independent avatars
+
 - VRChat maps uploads to online avatars via `PipelineManager.blueprintId`. Multiple scenes in one Unity project can share vendor assets, but always inspect the target avatar root's effective Blueprint ID before uploading. Scene names, prefab names, and SDK display names can collide freely.
 - To branch an independent avatar:
   1. Duplicate the work scene and isolate any mutable FX, menus, materials, or textures per [versioned-work-and-rollback.md](versioned-work-and-rollback.md).

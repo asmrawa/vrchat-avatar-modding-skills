@@ -1,6 +1,6 @@
 ---
 name: vrchat-avatar-modding
-description: "在 Unity 制作 VRChat 化身的 2D 纸片换装、分层 PSD、3D 衣柜、ABT 画笔、眼睛特效、图标封面和多场景变体，验证 FX 与授权的 SDK 发布。"
+description: "在 Unity 制作 VRChat 化身的 2D 纸片人换装与批量生产、分层 PSD、3D 衣柜、ABT 画笔、眼睛特效、图标封面和多场景变体，验证 FX 与授权的 SDK 发布。"
 ---
 
 # VRChat Avatar Modding
@@ -23,6 +23,7 @@ Load only the references relevant to the user's request before editing:
 | Local fit, precise coordinate offsets, lighting/probe mismatch, offscreen checks | [references/fit-lighting-and-validation.md](references/fit-lighting-and-validation.md) |
 | Registered PSD or assigned PNG, layered texture editing, Pillow masked recolor/decals, GPT Image UV atlas generation, and Unity material acceptance | [references/psd-texture-workflow.md](references/psd-texture-workflow.md) |
 | Hand-drawn 2D paper-avatar outfits, editable PSDs, reference-based prompts, and wardrobe material switches | [references/paper-avatar-outfits.md](references/paper-avatar-outfits.md) |
+| 纸片人量产、同款多角色、多套衣装、表情道具组合导出与逐项返修 | [批量制作与检查](references/paper-avatar-batch.md) |
 | Reproducible texture, clone isolation, FX, NDMF, garment checks, and live fit follow-up | [references/validation-workflows-and-results.md](references/validation-workflows-and-results.md) |
 | SDK height warnings vs build pose leakage, AAO/BlendShapes, particles, mipmaps, WD | [references/avatar-height-and-performance.md](references/avatar-height-and-performance.md) |
 | Work versions, checkpoints, `SaveAssetIfDirty`, NDMF re-entrancy guard, backups | [references/versioned-work-and-rollback.md](references/versioned-work-and-rollback.md) |
@@ -46,6 +47,7 @@ For 2D paper-avatar outfits, create or update an editable layered work PSD and e
 - [scripts/vrc_texture_tool.py](scripts/vrc_texture_tool.py): Offline Pillow CLI for masked recolor, candidate compositing, gutter cleanup, and pixel and PNG color metadata checks.
 - [scripts/vrc_gpt_texture_edit.py](scripts/vrc_gpt_texture_edit.py): Optional standard-library Images API client for original-atlas edits and offline dry runs.
 - [scripts/vrc_variants.py](scripts/vrc_variants.py) checks on-disk bindings, variant coverage and observed transitions against an explicit plan.
+- [scripts/vrc_paper_batch.py](scripts/vrc_paper_batch.py) checks or exports independent PNG states from approved paper-avatar masters. Default is read-only.
 
 ## Fast Operating Loop
 
