@@ -17,10 +17,11 @@ This toolkit provides four Agent Skills and C#/Python helpers for non-destructiv
 
 | Area | Capabilities |
 | --- | --- |
-| **Outfits, Hair & Multi-Outfit Wardrobes** | Attach adapted outfits and hairstyles via Modular Avatar / NDMF, wire mutually exclusive `Int` wardrobes, split shared skinned meshes (e.g., shoes & socks), relocate shared accessories across outfits with rest-pose-preserving bind-pose math, and fix AFK/action visibility issues. |
+| **Outfits, Hair & Multi-Outfit Wardrobes** | Attach adapted outfits and hairstyles via Modular Avatar / NDMF, adapt cross-avatar Unity outfits (joint-warp / radial refit), resolve footwear sole clipping non-destructively via `ModularAvatarShapeChanger`, wire mutually exclusive `Int` wardrobes, split shared skinned meshes (e.g., shoes & socks), relocate shared accessories across outfits with rest-pose-preserving bind-pose math, and fix AFK/action visibility issues. |
 | **Expression Menus, Parameters & FX Toggles** | Build independent `Bool` toggles, `Int` selectors, linked rules (e.g., hiding ears when a hat is active and restoring them cleanly), hand-prop exclusions, label translations without breaking parameters, and enforce VRChat's 8-controls/page & 256-bit synced limits. |
 | **Texture & PSD Editing (Photoshop + Pillow + GPT Image)** | Edit layered `.psd` files non-destructively (preserving author groups/masks for future manual editing), recolor UV islands via grayscale masks, add transparent decals/lettering, or repaint irises/hair streaks/embroidery with GPT Image and composite them back pixel-locked onto the original UV atlas. |
-| **Props, Lighting, Fit & Optimization** | Align handheld props, Contacts, and constraints to real poses; unify material lighting and `probeAnchor` references across worlds; audit PhysBones, particle capacities, Mip Streaming, Write Defaults, and SDK build/upload errors. |
+| **2D Paper-Avatar Outfits & Batch Production** | Create layered PSD outfits for flat 2D paper avatars, derive and verify independent expression/prop combinations with [`vrc_paper_batch.py`](skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py) (collision & protected-pixel guards), and wire multi-state single-slot material switches. |
+| **Props, Lighting, Fit & Optimization** | Align handheld props, Contacts, and constraints to real poses; configure ABT drawing pens, touch interactions, and PhysBone stretch guards; verify MMD facial shapes, eye atlases, menu icons, and avatar covers; unify material lighting and `probeAnchor` references; audit multi-scene material/animation variants (`vrc_variants.py`), particle capacities, Mip Streaming, Write Defaults, and SDK build/upload errors. |
 | **Blender Inspection & Garment Rebuild (Experimental)** | Connect Blender MCP for mesh inspection, geometry analysis, and assisted vertex edits. Includes an experimental ray-cast torso-fitting pipeline (`vrchat-clothing-rebuild`, opt-in only) that preserves UVs and skinning, subject to manual collision/pose review. |
 | **Read-Only Project Audit & Safe Repair** | Inspect any VRChat Unity project without modifying files—tracing scenes, prefabs, `{fileID, guid}` references, Animator curves, and post-NDMF build output—and perform minimal, scoped repairs only when explicitly requested. |
 
@@ -62,7 +63,8 @@ Choose the editable source using [the UV texture guide](skills/vrchat-avatar-mod
    - **Color / palette shift**: [`vrc_texture_tool.py`](skills/vrchat-avatar-modding/scripts/vrc_texture_tool.py) `recolor` maps source luminance to a new shadow/midtone/highlight ramp inside a grayscale mask.
    - **Transparent decals & lettering**: `vrc_texture_tool.py composite --decal` blends a source-sized RGBA layer through the island mask without creating opaque backing boxes.
    - **New painted art (irises, hair highlights, embroidery)**: [`vrc_gpt_texture_edit.py`](skills/vrchat-avatar-modding/scripts/vrc_gpt_texture_edit.py) (or a host image tool / prompt-only ChatGPT workflow) edits the original atlas using dual masks (an API guidance mask + a pixel-exact delivery mask). The result can be placed onto a new masked PSD layer or composited onto the PNG after `clean-bg` gutter cleanup.
-4. **File, Unity, and visual checks**. Use `vrc_texture_tool.py compare` to verify dimensions, protected pixels, alpha, and color metadata. Test relevant states on the avatar's Animator and read back the saved references. Compare renders under matching conditions and mark visual review as pending if the images cannot be inspected.
+   - **2D paper-avatar batch states**: [`vrc_paper_batch.py`](skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py) (read-only by default; see [paper-avatar-batch.md](skills/vrchat-avatar-modding/references/paper-avatar-batch.md)) checks or exports independent expression/prop combinations from approved masters while guarding protected pixels and detecting artwork overlap.
+4. **File, Unity, and visual checks**. Use `vrc_texture_tool.py compare` to verify dimensions, protected pixels, alpha, and color metadata, and use [`vrc_variants.py`](skills/vrchat-avatar-modding/scripts/vrc_variants.py) to check multi-state material/animation bindings and runtime observations ([variant-verification.md](skills/vrchat-avatar-modding/references/variant-verification.md)). Test relevant states on the avatar's Animator and read back the saved references. Compare renders under matching conditions and mark visual review as pending if the images cannot be inspected.
 
 ### 3. Blender MCP & Clothing Rebuild (Experimental)
 This toolkit separates **Blender MCP** (a general bridge for mesh inspection, geometry analysis, and assisted vertex edits) from the experimental **automated garment rebuild** workflow ([`vrchat-clothing-rebuild`](skills/vrchat-clothing-rebuild/SKILL.md)):
@@ -81,6 +83,7 @@ This toolkit separates **Blender MCP** (a general bridge for mesh inspection, ge
 ### 4. Account & Upload Safety
 - SDK builds, previews, and online uploads are strictly separated and only run on explicit request.
 - VRChat SDK login, passwords, 2FA, CAPTCHA, and ownership agreements are **always handled manually by you** in Unity's visible SDK Control Panel—credentials are never stored, logged, or typed by scripts.
+- Before updating an existing online avatar, verify scene/prefab overrides, the active avatar root's effective `PipelineManager.blueprintId`, and SDK Builder target selection ([publishing-and-offline-tools.md](skills/vrchat-avatar-modding/references/publishing-and-offline-tools.md))—never auto-detach or overwrite on ambiguity.
 
 ---
 
@@ -109,7 +112,7 @@ python -X utf8 scripts/doctor.py
 
 | Skill | When To Use | Entry File |
 | --- | --- | --- |
-| **`vrchat-avatar-modding`** | Main modding: outfits, wardrobes, menus/FX, props, PSD/AI textures, lighting/fit, optimization, SDK build triage | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
+| **`vrchat-avatar-modding`** | Main modding: outfits, wardrobes, 2D paper-avatar outfits & batch production, menus/FX, props, ABT/MMD/eye effects/covers, PSD/AI textures, lighting/fit, multi-scene variant verification, optimization, SDK build triage | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
 | **`read-vrc-unity-project`** | Read-only scene, avatar, material and GUID tracing | [SKILL.md](skills/read-vrc-unity-project/SKILL.md) |
 | **`vrchat-project-audit-and-repair`** | Read-only project inspection (static YAML/GUID, live Unity MCP, `-batchmode`, NDMF build) + explicit-only safe repair & cleanup | [`skills/vrchat-project-audit-and-repair/SKILL.md`](skills/vrchat-project-audit-and-repair/SKILL.md) |
 | **`vrchat-clothing-rebuild`** | *(Experimental / Opt-in only)* Blender torso-fit mesh reconstruction, 3-angle previews, and Unity re-import—not recommended for default production workflows | [`skills/vrchat-clothing-rebuild/SKILL.md`](skills/vrchat-clothing-rebuild/SKILL.md) |
@@ -118,7 +121,7 @@ python -X utf8 scripts/doctor.py
 vrchat-avatar-modding-skills/
 ├── skills/
 │   ├── vrchat-avatar-modding/            # Main workflow + 19 references + 9 C#/Python scripts
-│   ├── read-vrc-unity-project/
+│   ├── read-vrc-unity-project/           # Read-only scene, avatar, material & GUID tracing
 │   ├── vrchat-project-audit-and-repair/  # 3-layer audit + symptom triage + safe repair
 │   └── vrchat-clothing-rebuild/          # Experimental Blender rebuild pipeline + Unity importer + headless MCP
 ├── assets/                               # Project emblem / icon
@@ -153,6 +156,8 @@ To build a ZIP for sharing, run `python -X utf8 scripts/package_skills.py` from 
 chmod +x install.sh
 ./install.sh codex   # or: antigravity | cursor | all
 ```
+
+> Upgrading existing skill folders? Pass `-Force` (Windows) or `--force` (macOS/Linux) so the installer moves previous copies to a backup folder outside skill discovery before copying the new version.
 
 ### Step 2: Connect Unity MCP
 
@@ -194,6 +199,9 @@ Reuse your existing Unity MCP connection if it already works. If an older setup 
 **4. Experimental Blender garment test (opt-in, backup required):**
 > I have backed up my project and want to run an experimental `vrchat-clothing-rebuild` test. Inspect the target body and garment islands in Blender, generate 3-angle orthographic previews first, and wait for my manual review before importing anything into a Unity test scene.
 
+**5. 2D paper-avatar outfit & batch state check:**
+> Use `vrchat-avatar-modding`. Keep edits in a versioned layered PSD, lock the character artwork, check independent expression/prop combinations with `vrc_paper_batch.py`, and verify multi-state material bindings with `vrc_variants.py` before any Unity upload.
+
 > **Long multi-session projects?** Copy [`templates/AVATAR_HANDOFF_TEMPLATE.md`](templates/AVATAR_HANDOFF_TEMPLATE.md) into your private workspace to track scene versions, wardrobe parameters, and rollback points across sessions.
 
 ---
@@ -206,6 +214,13 @@ python -X utf8 scripts/validate_toolkit.py
 python -X utf8 -m unittest discover -s tests -v
 python -X utf8 scripts/package_skills.py
 ```
+
+---
+
+## Questions & Feedback
+
+- This repository provides **workflows, templates, and scripts only**—it does not distribute commercial avatar assets, reference image packs, or private character artwork.
+- For workflow questions, bug reports, or improvement ideas, open a topic in **[GitHub Issues](https://github.com/asmrawa/vrchat-avatar-modding-skills/issues)**.
 
 ---
 

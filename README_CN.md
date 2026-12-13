@@ -17,10 +17,11 @@
 
 | 模块 | 具体能力 |
 | --- | --- |
-| **换装、发型与多套衣柜** | 通过 Modular Avatar / NDMF 非破坏式整合衣服与发型；制作多套服装互斥（`Int` 衣柜）；拆分共用蒙皮网格（如把鞋和袜套拆成独立开关）；将帽子/眼镜/发饰做成跨服装共享配件并自动重算蒙皮绑定矩阵；修复换发型后挂机（AFK）消失或错位问题。 |
+| **换装、发型与多套衣柜** | 通过 Modular Avatar / NDMF 非破坏式整合衣服与发型；支持 Unity 跨模型服装适配（骨骼变形/径向贴合）与 `ModularAvatarShapeChanger` 非破坏式鞋袜穿模修复；制作多套服装互斥（`Int` 衣柜）；拆分共用蒙皮网格（如把鞋和袜套拆成独立开关）；将帽子/眼镜/发饰做成跨服装共享配件并自动重算蒙皮绑定矩阵；修复换发型后挂机（AFK）消失或错位问题。 |
 | **表情菜单、参数与 FX 开关** | 制作独立开关（`Bool`）、多选互斥（`Int`）、条件联动（如戴帽自动收耳、换回其他套装自动恢复）、手持道具互斥、仅翻译菜单显示文案而不破坏参数名，并自动核验每页 8 项与 256-bit 同步参数上限。 |
 | **画图与贴图编辑（PSD 优先 + Pillow + GPT Image）** | 匹配的 PSD 适合保留分层。直接改 PNG 时可用 Pillow 做局部换色、透明徽章贴字和边距清理；需要新画虹膜、挑染或刺绣时用 GPT Image 局部编辑，再按遮罩合回。 |
-| **道具、受光、微调与性能优化** | 校准手持道具握点、Contact 与约束；统一不同服装材质的受光下限与 `probeAnchor` 探针锚点；审计重复 PhysBone、粒子峰值容量、Mip Streaming、Write Defaults 以及 SDK 本地构建/上传报错。 |
+| **2D 纸片人换装与批量生产** | 为平面 2D 纸片化身制作分层 PSD 服装，用 [`vrc_paper_batch.py`](skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py) 批量校验或派生独立表情/道具组合（防遮挡冲突与保护区误改），并接入单材质槽多状态切换。 |
+| **道具、受光、微调与性能优化** | 校准手持道具握点、Contact 与约束；配置 ABT 画笔、触摸交互与 PhysBone 防拉伸；核验 MMD 面部、眼睛图集、菜单图标与模型封面；统一不同服装材质的受光下限与 `probeAnchor` 探针锚点；审计多场景材质与动画状态（`vrc_variants.py`）、粒子峰值容量、Mip Streaming、Write Defaults 以及 SDK 本地构建/上传报错。 |
 | **Blender 模型检查与服装重构（实验性）** | 保留 Blender MCP 用于模型检查、网格分析与局部辅助编辑；另附实验性躯干重构流程 `vrchat-clothing-rebuild`（仅限手动显式启用），可保留 UV 与蒙皮权重回灌 Unity，但需人工复核穿模与动态姿态。 |
 | **只读项目审计与安全修复** | 默认只读不改文件，帮你查清场景、Prefab 覆盖、GUID/fileID 引用链、菜单/FX 动画绑定以及 NDMF 合并后的真实结果；只有在你明确要求时才在隔离工作区执行最小范围修复与无引用文件清理。 |
 
@@ -62,7 +63,8 @@ flowchart LR
    - **纯换色 / 改色阶**：用 [`vrc_texture_tool.py`](skills/vrchat-avatar-modding/scripts/vrc_texture_tool.py) 的 `recolor`，在灰度遮罩内按原图明度映射新的暗部/中间调/高光，100% 保留原有线条与轮廓。
    - **徽章 / 胸牌加透明文字或图标**：用 `vrc_texture_tool.py composite --decal`，将原尺寸透明 RGBA 图层乘以区域遮罩叠加到底图上，不产生白底方块。
    - **重绘复杂图案（新虹膜/瞳孔、发丝挑染、服装刺绣）**：用 [`vrc_gpt_texture_edit.py`](skills/vrchat-avatar-modding/scripts/vrc_gpt_texture_edit.py)（也支持宿主自带生图工具或纯 Prompt 手动发给 ChatGPT）配合双遮罩（API 引导遮罩 + 像素级保护遮罩）基于原图局部生成；出图后可作为独立蒙版图层贴回 PSD，或经 `clean-bg` 去底噪后用 `composite` 严格锁死遮罩外像素与原图 Alpha 合回原 PNG。
-4. **检查文件、Unity 状态和画面**。用 `vrc_texture_tool.py compare` 校验尺寸、保护区像素、Alpha 和色彩标签。用角色的 Animator 实测相关状态并检查保存后的引用。用相同条件对比渲染图，无法看图时将视觉验收标为待确认。
+   - **2D 纸片人批量状态派生与核验**：用 [`vrc_paper_batch.py`](skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py)（默认只读；见 [paper-avatar-batch.md](skills/vrchat-avatar-modding/references/paper-avatar-batch.md)）基于已确认母版核对或导出独立表情/道具组合，自动拦截保护区误改与新衣遮挡冲突。
+4. **检查文件、Unity 状态和画面**。用 `vrc_texture_tool.py compare` 校验尺寸、保护区像素、Alpha 和色彩标签，并用 [`vrc_variants.py`](skills/vrchat-avatar-modding/scripts/vrc_variants.py) 核验多状态材质/动画引用与运行回读结果（[variant-verification.md](skills/vrchat-avatar-modding/references/variant-verification.md)）。用角色的 Animator 实测相关状态并检查保存后的引用。用相同条件对比渲染图，无法看图时将视觉验收标为待确认。
 
 ### 3. Blender MCP 与服装重构（实验性）
 本工具包将**通用模型辅助工具（Blender MCP）**与**实验性自动服装重构（[`vrchat-clothing-rebuild`](skills/vrchat-clothing-rebuild/SKILL.md)）**明确区分：
@@ -81,6 +83,7 @@ flowchart LR
 ### 4. 账号与上传安全边界
 - 本地构建、预览与线上上传完全分离，未获你明确要求绝不触发 SDK 上传或修改 Blueprint ID。
 - VRChat 账号登录、密码、二步验证（2FA）、人机校验与版权确认**一律交由你在 Unity 可见的 SDK 面板手动完成**，脚本绝不读取、记录或代输任何凭据。
+- 更新已有线上条目时，先核对场景覆盖、活动化身根的有效 `PipelineManager.blueprintId` 与 SDK Builder 当前选中目标（[publishing-and-offline-tools.md](skills/vrchat-avatar-modding/references/publishing-and-offline-tools.md)），归属不明时暂停发布，绝不自动 Detach 或覆盖。
 
 ---
 
@@ -109,7 +112,7 @@ python -X utf8 scripts/doctor.py
 
 | Skill | 什么时候用 | 入口文件 |
 | --- | --- | --- |
-| **`vrchat-avatar-modding`** | 主力改模：换装、衣柜、菜单/FX 开关、道具、PSD/AI 贴图、受光与贴合、性能优化、SDK 打包排错 | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
+| **`vrchat-avatar-modding`** | 主力改模：换装、衣柜、2D 纸片人换装与量产、菜单/FX 开关、道具、ABT/MMD/眼睛特效与封面、PSD/AI 贴图、受光与贴合、多场景状态核验、性能优化、SDK 打包排错 | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
 | **`read-vrc-unity-project`** | 只读定位场景、化身、材质与 GUID 依赖 | [SKILL.md](skills/read-vrc-unity-project/SKILL.md) |
 | **`vrchat-project-audit-and-repair`** | 只读体检与排错（静态 YAML/GUID、Unity MCP、离线 `-batchmode`、NDMF 构建态）+ 明确授权下的最小安全修复与清理 | [`skills/vrchat-project-audit-and-repair/SKILL.md`](skills/vrchat-project-audit-and-repair/SKILL.md) |
 | **`vrchat-clothing-rebuild`** | *（实验性 / 仅限手动指定）* Blender 躯干贴合重塑、三视图预览与 Unity 回灌——不建议作为默认正式改模流程 | [`skills/vrchat-clothing-rebuild/SKILL.md`](skills/vrchat-clothing-rebuild/SKILL.md) |
@@ -118,7 +121,7 @@ python -X utf8 scripts/doctor.py
 vrchat-avatar-modding-skills/
 ├── skills/
 │   ├── vrchat-avatar-modding/            # 主力改模流程 + 19 篇专题手册 + 9 个 C#/Python 脚本
-│   ├── read-vrc-unity-project/
+│   ├── read-vrc-unity-project/           # 只读场景、化身、材质与 GUID 依赖追踪
 │   ├── vrchat-project-audit-and-repair/  # 三层只读审计 + 症状分流 + 安全修复校验
 │   └── vrchat-clothing-rebuild/          # 实验性 Blender 重建脚本 + Unity 回灌器 + 无头 MCP 启动器
 ├── assets/                               # 项目图标
@@ -153,6 +156,8 @@ vrchat-avatar-modding-skills/
 chmod +x install.sh
 ./install.sh codex   # 可选：antigravity | cursor | all
 ```
+
+> 升级已安装过的技能目录时，可追加 `-Force`（Windows）或 `--force`（macOS / Linux），安装脚本会先将旧目录迁移备份到技能发现路径之外再写入新版。
 
 ### 第 2 步：连接 Unity MCP
 
@@ -194,6 +199,9 @@ chmod +x install.sh
 **4. 实验性 Blender 服装重构测试（需先备份并人工检查）：**
 > 我已备份当前工程，准备用 `vrchat-clothing-rebuild` 跑一次实验性服装重构测试。先在 Blender 检查素体和服装网格岛，生成三视图正交预览给我人工确认，未确认前不要导入 Unity 正式场景。
 
+**5. 2D 纸片人换装与批量状态校验：**
+> 使用 `vrchat-avatar-modding`。在版本化分层 PSD 中保留角色原画锁定，用 `vrc_paper_batch.py` 校验独立表情与道具组合，上传前再用 `vrc_variants.py` 核对多状态材质与动画绑定。
+
 > **长期跨多轮对话改模？** 建议把 [`templates/AVATAR_HANDOFF_TEMPLATE.md`](templates/AVATAR_HANDOFF_TEMPLATE.md) 复制到你的私人目录，记录每个版本的场景路径、衣柜参数表和回退基线，新开对话直接发给 AI 就能无缝接力。
 
 ---
@@ -206,6 +214,13 @@ python -X utf8 scripts/validate_toolkit.py
 python -X utf8 -m unittest discover -s tests -v
 python -X utf8 scripts/package_skills.py
 ```
+
+---
+
+## 提问与反馈
+
+- 本仓库**仅提供改模工作流、交接模板与工具脚本**，不分发任何商业模型资产、参考图包或私人角色原画。
+- 如果有流程使用问题、报错反馈或改进建议，欢迎直接前往 **[GitHub Issues](https://github.com/asmrawa/vrchat-avatar-modding-skills/issues)** 提问交流。
 
 ---
 

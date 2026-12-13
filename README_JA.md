@@ -17,10 +17,11 @@ Codex、Antigravity、Cursor などで使える VRChat アバター改変向け�
 
 | 分野 | 主な機能 |
 | --- | --- |
-| **着せ替え・髪型・ワードローブ構築** | Modular Avatar / NDMF を使った非破壊の衣装・髪型導入、`Int` パラメータによる排他着せ替え、共通メッシュの分離（靴と靴下を別トグル化など）、衣装を跨ぐ共通アクセサリのボーン・バインドポーズ再計算、AFK 時の移植ヘア表示修正。 |
+| **着せ替え・髪型・ワードローブ構築** | Modular Avatar / NDMF を使った非破壊の衣装・髪型導入、Unity での異素体衣装フィッティング（骨格ワープ / 径方向リフィット）、`ModularAvatarShapeChanger` による非破壊の靴・靴下貫通対策、`Int` パラメータによる排他着せ替え、共通メッシュの分離（靴と靴下を別トグル化など）、衣装を跨ぐ共通アクセサリのボーン・バインドポーズ再計算、AFK 時の移植ヘア表示修正。 |
 | **Expression Menu・パラメータ・FX 制御** | 独立トグル（`Bool`）、排他選択（`Int`）、連動制御（帽子着用時に耳を隠し脱ぐと復帰するなど）、手持ちアイテム排他、パラメータ名を壊さないメニュー翻訳、1 ページ 8 項目・同期パラメータ 256-bit 上限の自動監査。 |
 | **テクスチャ・PSD 改変（PSD 優先 + Pillow + GPT Image）** | レイヤー編集には位置が一致する PSD を使用。PNG を直接編集する場合は Pillow で階調や透過文字を処理し、描き起こしには GPT Image とマスク合成を使用します。 |
-| **ギミック・ライティング・軽量化** | 手持ちプロップ・Contact・Constraint の姿勢合わせ、`probeAnchor` やマテリアル受光の統一、重複 PhysBone・パーティクル上限・Mip Streaming・Write Defaults・SDK ビルド/アップロードエラーの切り分け。 |
+| **2D ペーパーアバター着せ替え・一括生成** | 平面 2D ペーパーアバター向けのレイヤー分け PSD 衣装作成、[`vrc_paper_batch.py`](skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py) による表情・小物組み合わせの検証と書き出し（保護領域・衝突検出付き）、単一マテリアルスロットでの多状態切替に対応。 |
+| **ギミック・ライティング・軽量化** | 手持ちプロップ・Contact・Constraint の姿勢合わせ、ABT ペン・タッチ・PhysBone 伸び対策、MMD 表情確認、瞳アトラス・メニューアイコン・サムネイル整備、`probeAnchor` や受光の統一、複数シーンのマテリアル/アニメーション参照検証（`vrc_variants.py`）、パーティクル上限・Mip Streaming・Write Defaults・SDK ビルド/アップロードエラーの切り分け。 |
 | **Blender 補助操作 ＆ 衣装リビルド（実験的）** | メッシュ検査・構造確認・補助編集に別途導入した Blender MCP を利用できます。実験的機能として、UV・ウェイトを保持して胴体フィットを再構築する `vrchat-clothing-rebuild`（明示指定時のみ）を同梱していますが、貫通・動的ポーズの目視確認が必要です。 |
 | **読み取り専用監査 ＆ 安全修復** | ファイルを一切変更せずにシーン・Prefab オーバーライド・GUID/fileID 参照・Animator カーブ・NDMF ビルド出力を調査し、明示指示時のみ作業領域内で最小限の修復と参照ゼロ資産のクリーンアップを実行。 |
 
@@ -62,7 +63,8 @@ flowchart LR
    - **色変え・階調マップ**：[`vrc_texture_tool.py`](skills/vrchat-avatar-modding/scripts/vrc_texture_tool.py) の `recolor` で、グレースケールマスク内の明度を新しい影・中間・ハイライトへ変換します。
    - **透過文字・名札デカール**：`vrc_texture_tool.py composite --decal` で元サイズ RGBA レイヤーをアイランドマスク越しに合成します。
    - **新規描き起こし（虹彩・ハイライト・刺繍など）**：[`vrc_gpt_texture_edit.py`](skills/vrchat-avatar-modding/scripts/vrc_gpt_texture_edit.py)（ホスト内蔵画像ツールやプロンプトのみでの ChatGPT 利用にも対応）で 2 種類のマスク（API 誘導マスク＋厳密保護マスク）を使い元図から生成し、PSD の新規マスク付きレイヤーへ貼るか、`clean-bg` 後に `composite` で元 PNG へ無劣化合成します。
-4. **ファイル・Unity の状態・見た目を確認**します。`vrc_texture_tool.py compare` で画像の寸法、保護範囲の画素、アルファ、色メタデータを確認します。アバターの Animator で対象の状態を切り替え、保存後の参照を確認します。同じ条件でレンダリング結果を比較し、画像を確認できない場合は目視確認を保留と記録します。
+   - **2D ペーパーアバター一括検証・書き出し**：[`vrc_paper_batch.py`](skills/vrchat-avatar-modding/scripts/vrc_paper_batch.py)（既定は読み取り専用；[paper-avatar-batch.md](skills/vrchat-avatar-modding/references/paper-avatar-batch.md) を参照）で承認済みマスターから独立した表情・小物の組み合わせを検証または書き出し、保護領域の変更や干渉を検出します。
+4. **ファイル・Unity の状態・見た目を確認**します。`vrc_texture_tool.py compare` で画像の寸法、保護範囲の画素、アルファ、色メタデータを確認し、[`vrc_variants.py`](skills/vrchat-avatar-modding/scripts/vrc_variants.py) で複数状態のマテリアル/アニメーション参照や実測結果を検証します（[variant-verification.md](skills/vrchat-avatar-modding/references/variant-verification.md)）。アバターの Animator で対象の状態を切り替え、保存後の参照を確認します。同じ条件でレンダリング結果を比較し、画像を確認できない場合は目視確認を保留と記録します。
 
 ### 3. Blender MCP と衣装リビルド（実験的機能）
 本ツールキットでは、**Blender MCP（モデル検査・補助編集ブリッジ）** と、実験的な**自動衣装リビルド手順（[`vrchat-clothing-rebuild`](skills/vrchat-clothing-rebuild/SKILL.md)）** を切り分けて扱います：
@@ -81,6 +83,7 @@ flowchart LR
 ### 4. アカウント・アップロード安全設計
 - ローカルビルド・プレビュー・オンラインアップロードは明確に分離し、明示的な依頼なしにアップロードや Blueprint ID 変更を行いません。
 - VRChat SDK のログイン・パスワード・2FA・CAPTCHA・権利確認は**必ず Unity の公式 SDK パネル上でユーザー本人が操作**します。
+- 既存アバターの更新前に、シーン/プレハブの上書き状態、アクティブなアバタールートの有効な `PipelineManager.blueprintId`、SDK Builder の選択対象を照合します（[publishing-and-offline-tools.md](skills/vrchat-avatar-modding/references/publishing-and-offline-tools.md)）。帰属が曖昧なまま自動で Detach や上書きを行いません。
 
 ---
 
@@ -109,7 +112,7 @@ python -X utf8 scripts/doctor.py
 
 | Skill | 主な用途 | エントリ |
 | --- | --- | --- |
-| **`vrchat-avatar-modding`** | 改変全般：着せ替え、ワードローブ、メニュー/FX、ギミック、PSD/AI テクスチャ、ライティング・フィット、軽量化、SDK ビルド切り分け | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
+| **`vrchat-avatar-modding`** | 改変全般：着せ替え、ワードローブ、2D ペーパーアバター着せ替え・一括生成、メニュー/FX、ギミック、ABT/MMD/瞳演出・サムネイル、PSD/AI テクスチャ、ライティング・フィット、複数シーン状態検証、軽量化、SDK ビルド切り分け | [`skills/vrchat-avatar-modding/SKILL.md`](skills/vrchat-avatar-modding/SKILL.md) |
 | **`read-vrc-unity-project`** | シーン、アバター、マテリアルと GUID の読み取り専用調査 | [SKILL.md](skills/read-vrc-unity-project/SKILL.md) |
 | **`vrchat-project-audit-and-repair`** | 読み取り専用 3 層監査（静的 YAML/GUID・Unity MCP・`-batchmode`・NDMF ビルド）＋明示許可時の安全修復・クリーンアップ | [`skills/vrchat-project-audit-and-repair/SKILL.md`](skills/vrchat-project-audit-and-repair/SKILL.md) |
 | **`vrchat-clothing-rebuild`** | *（実験的 / 明示指定時のみ）* Blender 衣装シルエット再構築・Unity 再取り込み（通常ワークフローでの既定利用は非推奨） | [`skills/vrchat-clothing-rebuild/SKILL.md`](skills/vrchat-clothing-rebuild/SKILL.md) |
@@ -118,7 +121,7 @@ python -X utf8 scripts/doctor.py
 vrchat-avatar-modding-skills/
 ├── skills/
 │   ├── vrchat-avatar-modding/            # 改変メインフロー + リファレンス 19 本 + C#/Python スクリプト 9 本
-│   ├── read-vrc-unity-project/
+│   ├── read-vrc-unity-project/           # シーン・アバター・マテリアル・GUID の読み取り専用調査
 │   ├── vrchat-project-audit-and-repair/  # 3 層読み取り専用監査 + 症状診断 + 安全修復チェックリスト
 │   └── vrchat-clothing-rebuild/          # 実験的 Blender リビルド手順 + Unity 反映器 + ヘッドレス起動器
 ├── assets/                               # プロジェクトアイコン
@@ -153,6 +156,8 @@ vrchat-avatar-modding-skills/
 chmod +x install.sh
 ./install.sh codex   # antigravity | cursor | all
 ```
+
+> 既存フォルダを更新する場合は `-Force`（Windows）または `--force`（macOS / Linux）を付けてください。旧版を検出対象外のバックアップフォルダへ退避した上で最新版を配置します。
 
 ### ステップ 2：Unity MCP を接続
 
@@ -194,6 +199,9 @@ chmod +x install.sh
 **4. 実験的な Blender 衣装リビルド検証（バックアップ・目視確認前提）：**
 > プロジェクトのバックアップ済みです。`vrchat-clothing-rebuild` で実験的な衣装リビルドを試したいので、まず Blender で素体と衣装のアイランドを確認して 3 方向プレビューを作成し、私の目視確認が終わるまで Unity への取り込みは待ってください。
 
+**5. 2D ペーパーアバター着せ替え・一括状態検証：**
+> `vrchat-avatar-modding` を使ってください。キャラクター原画をロックしたままバージョン別 PSD で作業し、`vrc_paper_batch.py` で表情・小物の組み合わせを検証してから、アップロード前に `vrc_variants.py` で複数状態のマテリアル/アニメーション参照を確認してください。
+
 > **長期改変の引き継ぎ**：[`templates/AVATAR_HANDOFF_TEMPLATE.md`](templates/AVATAR_HANDOFF_TEMPLATE.md) をプライベートフォルダにコピーしてバージョン履歴や着せ替えパラメータを控えておくと、新しいセッションでもスムーズに引き継げます。
 
 ---
@@ -206,6 +214,13 @@ python -X utf8 scripts/validate_toolkit.py
 python -X utf8 -m unittest discover -s tests -v
 python -X utf8 scripts/package_skills.py
 ```
+
+---
+
+## 質問・フィードバック
+
+- 本リポジトリは **ワークフロー・テンプレート・スクリプトのみ** を提供しており、商用アセット・参考画像パック・個人キャラクター原画は一切含みません。
+- 使い方に関する質問、不具合報告、改善提案は **[GitHub Issues](https://github.com/asmrawa/vrchat-avatar-modding-skills/issues)** よりお気軽にどうぞ。
 
 ---
 
