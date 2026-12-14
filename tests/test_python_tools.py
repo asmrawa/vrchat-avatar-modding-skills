@@ -78,6 +78,19 @@ class TestProjectAudit(unittest.TestCase):
             over = run_script(MODDING_SCRIPTS / "vrc_project_audit.py", "budget", str(p), "--limit", "8")
             self.assertEqual(over.returncode, 2)
 
+    def test_parameter_widths(self):
+        rows = [(0, 4, 1), (1, 3, 1), (2, 8, 1), (0, 1, 1), (1, 9, 1), (0, 8, 0)]
+        asset = "MonoBehaviour:\n  parameters:\n" + "".join(
+            f"  - name: P{i}\n    valueType: {kind}\n    bitWidth: {bits}\n    networkSynced: {sync}\n"
+            for i, (kind, bits, sync) in enumerate(rows)
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Widths.asset"
+            path.write_text(asset, encoding="utf-8")
+            result = run_script(MODDING_SCRIPTS / "vrc_project_audit.py", "budget", str(path))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("18/256 synced bits", result.stdout)
+
 
 class TestBuildLog(unittest.TestCase):
     def test_summarizes_known_markers_without_raw_lines(self):

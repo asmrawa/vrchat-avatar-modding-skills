@@ -29,6 +29,17 @@ Never copy another project's hardcoded bone paths, offsets, or plugin IDs blindl
 - Remember that performance rank is a static worst-case estimate that includes disabled objects/outfits. Report static capacity changes separately from live FPS or download size. Reference: [VRChat Performance Ranking](https://creators.vrchat.com/avatars/avatar-performance-ranking-system/).
 - Prioritize high-impact, zero-regression wins: orphaned PhysBones from removed outfits, duplicate PhysBone collider references, oversized `maxParticles` budgets, duplicate baked textures, and merging only same-material meshes that always toggle together. Preserve approved visual quality, textures, and independent toggles unless the user explicitly asks to trade them off.
 
+## Sync budget without losing controls
+
+1. Measure the source and a fully processed disposable clone separately. Record the installed SDK's `CalcTotalCost()`, synced names, types, defaults, saved flags, menu reachability, driver operations and transition conditions. Offline `vrc_project_audit.py budget` only sees the source. Never add source cost to the merged cost.
+2. Probe single parameters on an in-memory copy when SDK versions differ. In the tested SDK local parameters cost zero, Bool costs one, numeric bitWidth clamps to 2–8 and omitted widths default to eight. For a nonnegative Int use the highest reachable value's bit length, including reset, sentinel, nested menus, drivers, copied sources, blends, gestures, parameter writes from contacts and OSC. Number of menu items is insufficient. Leave unknown ranges, continuous controls and tracking precision intact. Recheck bounds on wardrobe or package changes.
+3. Try native widths before multiplexing. Verify the installed compressor actually runs and evaluate latency for remote users. Do not disable sync, saved state, or interactions to meet a target. If merge restores widths, identify the intended avatar before merge using its source asset and hierarchy, then edit only its nonpersistent merged parameters after the responsible plugin. Never apply a global name-only rule. Keep a rollback copy.
+4. Compare the final clone to baseline. Require unchanged controls, flags, defaults, drivers, conditions and menu capacity except for approved differences. Verify face tracking, gesture overrides, pose reset and clothing interactions separately. Report runtime or multiplayer checks as pending unless tested.
+
+## Generated menu textures
+
+Count distinct textures by object and include submenu icons. A preview scene may render every pose thumbnail transparent. Check raw pixels and repeat in a disposable normal scene before claiming savings. Never replace distinct thumbnails based on names or a preview hash alone. Share identical references only on temporary build menus after icon generation. Match pixel content, graphics format, mip levels, filtering and wrap settings. Preserve each button and its action. Measure again after processing and distinguish estimated texture storage from download size or actual GPU residency.
+
 ## Particles And Residual Clothing PhysBones
 
 - Before lowering `main.maxParticles`, inspect FX curves for peak emission rate, max lifetime, looping, bursts and intervals, rate-over-distance, and Birth/Death/Collision sub-emitters. Estimate peak simultaneous active particles with safety headroom, and verify with `ParticleSystem.Simulate` on representative cases. Prioritize mesh-particle systems where `maxParticles * meshTriangles` is large.

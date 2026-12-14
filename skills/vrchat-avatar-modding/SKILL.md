@@ -26,7 +26,7 @@ Load only the references relevant to the user's request before editing:
 | Hand-drawn 2D paper-avatar outfits, editable PSDs, reference-based prompts, and wardrobe material switches | [references/paper-avatar-outfits.md](references/paper-avatar-outfits.md) |
 | 纸片人量产、同款多角色、多套衣装、表情道具组合导出与逐项返修 | [批量制作与检查](references/paper-avatar-batch.md) |
 | Reproducible texture, clone isolation, FX, NDMF, garment checks, and live fit follow-up | [references/validation-workflows-and-results.md](references/validation-workflows-and-results.md) |
-| SDK height warnings vs build pose leakage, AAO/BlendShapes, particles, mipmaps, WD | [references/avatar-height-and-performance.md](references/avatar-height-and-performance.md) |
+| Parameter compression, sync bit widths, duplicate menu icons, SDK height warnings, pose leakage, AAO/BlendShapes, particles, mipmaps, WD | [references/avatar-height-and-performance.md](references/avatar-height-and-performance.md) |
 | Work versions, checkpoints, `SaveAssetIfDirty`, NDMF re-entrancy guard, backups | [references/versioned-work-and-rollback.md](references/versioned-work-and-rollback.md) |
 | Independent Blueprint IDs, SDK build/upload triage, thumbnails, offline CLI tools | [references/publishing-and-offline-tools.md](references/publishing-and-offline-tools.md) |
 | ABT 画笔、指尖和调色盘、触摸与防拉伸、MMD 面部 | [交互和表情](references/avatar-interactions.md) |

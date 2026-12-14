@@ -13,7 +13,6 @@ BLUEPRINT_FIELD = re.compile(
     r"|^([ \t]*)propertyPath:[ \t]*blueprintId[ \t]*\r?\n\2value:[ \t]*([^\r\n]*)$",
     re.MULTILINE,
 )
-PARAMETER_COSTS = {0: 8, 1: 8, 2: 1}  # Int, Float, Bool in VRChat SDK YAML.
 
 
 def read(path: Path) -> str:
@@ -78,7 +77,9 @@ def budget(path: Path, limit: int) -> int:
         if synced not in {"0", "1"}:
             raise ValueError(f"{name}: expected networkSynced 0 or 1")
         if synced == "1":
-            total += PARAMETER_COSTS[int(fields["valueType"])]
+            # SDK CalcTotalCost clamps numeric widths. Legacy assets omit bitWidth.
+            width = int(fields.get("bitWidth", "8"))
+            total += 1 if fields["valueType"] == "2" else max(2, min(8, width))
         else:
             local += 1
     print(f"{path.name}: {total}/{limit} synced bits, {len(records)} parameters, {local} local")
